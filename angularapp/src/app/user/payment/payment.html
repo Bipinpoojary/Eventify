@@ -1,0 +1,173 @@
+<div class="payment-page">
+  <!-- Header -->
+  <div class="payment-header">
+    <button class="back-btn" (click)="goBack()">
+      <span class="back-icon">←</span>
+      Back to Event
+    </button>
+    <h1 class="page-title">Ticket Details</h1>
+  </div>
+
+  <!-- Main Content -->
+  <div class="payment-content">
+    <!-- Left Column - User Details & Discounts -->
+    <div class="left-column">
+      <!-- User Details Section -->
+      <div class="user-details-section">
+        <h2 class="section-title">Ticket Details</h2>
+        
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" 
+                 class="form-input" 
+                 [(ngModel)]="userDetails.name" 
+                 name="name"
+                 readonly>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="phone-input-group">
+            <div class="country-code">+91</div>
+            <input type="tel" 
+                   class="form-input phone-input" 
+                   [(ngModel)]="userDetails.phone" 
+                   name="phone"
+                   readonly>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" 
+                 class="form-input" 
+                 [(ngModel)]="userDetails.email" 
+                 name="email"
+                 placeholder="Enter E-mail Address"
+                 required>
+          <div class="error-message" *ngIf="!userDetails.email">Email is required</div>
+        </div>
+
+        <!-- Security Information -->
+        <div class="security-info">
+          <p>To ensure the security of your transaction, we will send a One-Time Password (OTP) to verify your identity. You will also receive the passes/tickets on the mobile number and email provided.</p>
+        </div>
+      </div>
+
+      <!-- Discounts Section -->
+      <div class="discounts-section">
+        <h2 class="section-title">Discounts / Promo codes</h2>
+        
+        <div class="discount-input-group">
+          <input type="text" 
+                 class="form-input discount-input" 
+                 [(ngModel)]="discountCode" 
+                 name="discountCode"
+                 placeholder="ENTER DISCOUNT CODE">
+          <button class="apply-btn" (click)="applyDiscount()">Apply</button>
+        </div>
+
+        <!-- Available Discounts -->
+        <div class="available-discounts">
+          <div class="discount-offer" *ngFor="let discount of discounts">
+            <div class="discount-header">
+              <h4>{{ discount.title }}</h4>
+              <button class="apply-discount-btn" (click)="discountCode = discount.code; applyDiscount()">Apply</button>
+            </div>
+            <p class="discount-description">{{ discount.description }}</p>
+          </div>
+        </div>
+
+        <!-- Applied Discount -->
+        <div class="applied-discount" *ngIf="appliedDiscount">
+          <div class="applied-discount-header">
+            <span>{{ appliedDiscount.title }}</span>
+            <button class="remove-discount-btn" (click)="removeDiscount()">✕</button>
+          </div>
+          <p>Code: {{ appliedDiscount.code }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column - Order Summary -->
+    <div class="right-column">
+      <div class="order-summary">
+        <h3 class="order-title">Order Details</h3>
+        
+        <div class="order-table">
+          <div class="table-header">
+            <div class="col-tickets">Tickets</div>
+            <div class="col-qty">QTY</div>
+            <div class="col-subtotal">Sub Total</div>
+          </div>
+          
+          <div class="table-row">
+            <div class="col-tickets">
+              <div class="ticket-info">
+                <span class="ticket-type">{{ ticketDetails.type }}</span>
+                <div class="quantity-controls">
+                  <button class="qty-btn" (click)="updateQuantity(-1)">-</button>
+                  <span class="qty-display">{{ ticketDetails.quantity }}</span>
+                  <button class="qty-btn" (click)="updateQuantity(1)">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-qty">{{ ticketDetails.quantity }}</div>
+            <div class="col-subtotal">₹{{ ticketDetails.price * ticketDetails.quantity }}.00</div>
+          </div>
+          
+          <div class="summary-row">
+            <div class="col-tickets">Total Tickets Price</div>
+            <div class="col-qty">{{ ticketDetails.quantity }}</div>
+            <div class="col-subtotal">₹{{ orderSummary.totalTicketsPrice }}.00</div>
+          </div>
+          
+          <div class="summary-row">
+            <div class="col-tickets">
+              Platform Fee
+              <span class="info-icon">ℹ️</span>
+            </div>
+            <div class="col-qty">-</div>
+            <div class="col-subtotal">₹{{ orderSummary.platformFee }}.00</div>
+          </div>
+          
+          <div class="summary-row discount-row" *ngIf="appliedDiscount">
+            <div class="col-tickets">Discount Applied</div>
+            <div class="col-qty">-</div>
+            <div class="col-subtotal discount-amount">-₹{{ orderSummary.discountAmount }}.00</div>
+          </div>
+          
+          <div class="total-row">
+            <div class="col-tickets">Total Payable Amount</div>
+            <div class="col-qty">-</div>
+            <div class="col-subtotal total-amount">₹{{ orderSummary.totalPayable }}.00</div>
+          </div>
+        </div>
+
+        <!-- Terms Checkbox -->
+        <div class="terms-checkbox">
+          <label class="checkbox-label">
+            <input type="checkbox" 
+                   [(ngModel)]="agreeToTerms" 
+                   name="agreeToTerms">
+            <span class="checkmark"></span>
+            I agree to the <a href="#" class="terms-link">Terms & Conditions</a>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Summary Bar -->
+  <div class="bottom-summary">
+    <div class="summary-left">
+      <span class="total-label">Total Amount : Rs.{{ orderSummary.totalPayable }}.00</span>
+    </div>
+    <div class="summary-center">
+      <button class="proceed-btn" (click)="proceedToPayment()">Verify & Proceed To Pay</button>
+    </div>
+    <div class="summary-right">
+      <span class="people-label">Total People : {{ ticketDetails.quantity }}</span>
+    </div>
+  </div>
+</div>

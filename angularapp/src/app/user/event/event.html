@@ -1,0 +1,175 @@
+<div class="event-page">
+  <!-- Header -->
+  <div class="event-header">
+    <button class="back-btn" (click)="goBack()">
+      <span class="back-icon">←</span>
+      Back
+    </button>
+    <button class="share-btn" (click)="shareEvent()">
+      <span class="share-icon">📤</span>
+      Share
+    </button>
+  </div>
+
+  <!-- Event Banner -->
+  <div class="event-banner">
+    <div class="banner-overlay">
+      <div class="venue-logo">
+        <span class="logo-text">{{ event.organizer }}</span>
+      </div>
+      <h1 class="event-title-banner">{{ event.title }}</h1>
+    </div>
+  </div>
+
+  <!-- Event Info Section -->
+  <div class="event-info-section">
+    <div class="event-meta-grid">
+      <div class="meta-item">
+        <div class="meta-icon">📅</div>
+        <div class="meta-content">
+          <span class="meta-label">Date</span>
+          <span class="meta-value">{{ event.date }}</span>
+        </div>
+      </div>
+      
+      <div class="meta-item">
+        <div class="meta-icon">🕐</div>
+        <div class="meta-content">
+          <span class="meta-label">Time</span>
+          <span class="meta-value">{{ event.time }}</span>
+        </div>
+      </div>
+      
+      <div class="meta-item">
+        <div class="meta-icon">📍</div>
+        <div class="meta-content">
+          <span class="meta-label">Venue</span>
+          <span class="meta-value">{{ event.venue }}</span>
+        </div>
+      </div>
+      
+      <div class="meta-item">
+        <div class="meta-icon">🏢</div>
+        <div class="meta-content">
+          <span class="meta-label">Location</span>
+          <span class="meta-value">{{ event.location }}</span>
+        </div>
+      </div>
+      
+      <div class="meta-item">
+        <div class="meta-icon organizer-icon">SU</div>
+        <div class="meta-content">
+          <span class="meta-label">Organizer</span>
+          <span class="meta-value">{{ event.organizer }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exclusive Deal Banner -->
+    <div class="exclusive-deal">
+      <span class="deal-text">Exclusive Deal Flat Rs {{ event.discount }} OFF</span>
+    </div>
+
+    <!-- Price and Booking Section -->
+    <div class="price-book-section">
+      <div class="price-info">
+        <span class="current-price">₹ {{ event.price }} Only</span>
+        <span class="original-price">₹ {{ event.originalPrice }}</span>
+      </div>
+      <button class="book-now-btn" (click)="bookNow()">Book Now</button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="event-tabs">
+    <button class="tab-button" 
+            [class.active]="activeTab === 'details'" 
+            (click)="setActiveTab('details')">
+      Details
+    </button>
+    <button class="tab-button" 
+            [class.active]="activeTab === 'terms'" 
+            (click)="setActiveTab('terms')">
+      T&C
+    </button>
+    <button class="tab-button" 
+            [class.active]="activeTab === 'other'" 
+            (click)="setActiveTab('other')">
+      Other Events
+    </button>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- Details Tab -->
+    <div class="tab-panel" *ngIf="activeTab === 'details'">
+      <div class="event-description">
+        <div class="description-paragraph" [innerHTML]="formatDescription(event.description)"></div>
+      </div>
+
+      <!-- Discounts Section -->
+      <div class="discounts-section">
+        <h3 class="discounts-title">Available Discounts</h3>
+        <div class="discount-card" *ngFor="let discount of discounts; let i = index">
+          <div class="discount-header" (click)="toggleDiscount(i)">
+            <span class="discount-title">{{ discount.title }}</span>
+            <span class="discount-arrow" [class.expanded]="discount.expanded">▼</span>
+          </div>
+          
+          <div class="discount-content" [class.expanded]="discount.expanded">
+            <p class="discount-description">{{ discount.description }}</p>
+            <div class="discount-code">
+              Code: <strong>{{ discount.code }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Location -->
+      <div class="location-section">
+        <h3 class="location-title">Event Location</h3>
+        <div class="location-details">
+          <strong>{{ event.venue }}</strong>
+          <p>{{ event.location }}</p>
+          <button class="view-map-btn">View on Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terms Tab -->
+    <div class="tab-panel" *ngIf="activeTab === 'terms'">
+      <div class="terms-content">
+        <h3>Terms & Conditions</h3>
+        <div class="terms-list">
+          <p>• Tickets are non-refundable and non-transferable</p>
+          <p>• Entry is subject to valid ID proof</p>
+          <p>• Event organizers reserve the right to refuse entry</p>
+          <p>• Age restrictions may apply</p>
+          <p>• Photography and recording may be restricted</p>
+          <p>• Event timings are subject to change</p>
+          <p>• Food and beverages from outside are not allowed</p>
+          <p>• Parking charges may apply separately</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other Events Tab -->
+    <div class="tab-panel" *ngIf="activeTab === 'other'">
+      <div class="other-events-section">
+        <h3 class="other-events-title">More Events</h3>
+        <div class="other-events-grid">
+          <div class="other-event-card" *ngFor="let otherEvent of getOtherEvents()">
+            <div class="other-event-poster">
+              <img [src]="otherEvent.image" [alt]="otherEvent.title">
+            </div>
+            <div class="other-event-details">
+              <h4 class="other-event-title">{{ otherEvent.title }}</h4>
+              <div class="other-event-date">{{ otherEvent.date }}</div>
+              <div class="other-event-price">₹ {{ otherEvent.price }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,115 @@
+<div class="events-discovery-page">
+  <!-- Top Search Bar -->
+  <div class="search-bar">
+    <div class="search-container">
+      <input type="text" placeholder="Search for events" class="search-input" [(ngModel)]="searchQuery" (input)="filterEvents()">
+      <div class="search-icon">🔍</div>
+    </div>
+    
+    <!-- Date Filter Buttons -->
+    <div class="date-filters">
+      <button class="date-btn" [class.active]="selectedDateFilter === 'all'" (click)="setDateFilter('all')">All</button>
+      <button class="date-btn" [class.active]="selectedDateFilter === 'today'" (click)="setDateFilter('today')">Today</button>
+      <button class="date-btn" [class.active]="selectedDateFilter === 'tomorrow'" (click)="setDateFilter('tomorrow')">Tomorrow</button>
+      <button class="date-btn" [class.active]="selectedDateFilter === 'weekend'" (click)="setDateFilter('weekend')">This Weekend</button>
+    </div>
+  </div>
+
+  <!-- Main Content Layout -->
+  <div class="main-layout">
+    <!-- Left Sidebar - Filters -->
+    <div class="filters-sidebar">
+      <div class="filters-header">
+        <h3 class="filters-title">Filters</h3>
+        <button class="clear-all-btn" (click)="clearAllFilters()">Clear All</button>
+      </div>
+
+      <!-- Packages Filter -->
+      <div class="filter-section">
+        <div class="filter-header" (click)="toggleFilterSection('packages')">
+          <span class="filter-title">Packages</span>
+          <span class="filter-arrow" [class.expanded]="expandedSections.packages">▼</span>
+        </div>
+        <div class="filter-content" [class.expanded]="expandedSections.packages">
+          <button class="filter-option" 
+                  *ngFor="let package of packages" 
+                  [class.selected]="selectedPackages.includes(package)"
+                  (click)="togglePackage(package)">
+            {{ package }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Event Tags Filter -->
+      <div class="filter-section">
+        <div class="filter-header" (click)="toggleFilterSection('tags')">
+          <span class="filter-title">Event Tags</span>
+          <span class="filter-arrow" [class.expanded]="expandedSections.tags">▼</span>
+        </div>
+        <div class="filter-content" [class.expanded]="expandedSections.tags">
+          <button class="filter-option" 
+                  *ngFor="let tag of eventTags" 
+                  [class.selected]="selectedTags.includes(tag)"
+                  (click)="toggleTag(tag)">
+            {{ tag }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Price Filter -->
+      <div class="filter-section">
+        <div class="filter-header" (click)="toggleFilterSection('price')">
+          <span class="filter-title">Price</span>
+          <span class="filter-arrow" [class.expanded]="expandedSections.price">▼</span>
+        </div>
+        <div class="filter-content" [class.expanded]="expandedSections.price">
+          <button class="filter-option" 
+                  *ngFor="let price of priceRanges" 
+                  [class.selected]="selectedPriceRange === price"
+                  (click)="setPriceRange(price)">
+            {{ price }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Location Filter -->
+      <div class="filter-section">
+        <div class="filter-header" (click)="toggleFilterSection('location')">
+          <span class="filter-title">Location</span>
+          <span class="filter-arrow" [class.expanded]="expandedSections.location">▼</span>
+        </div>
+        <div class="filter-content" [class.expanded]="expandedSections.location">
+          <button class="filter-option" 
+                  *ngFor="let location of locations" 
+                  [class.selected]="selectedLocation === location.name"
+                  (click)="setLocation(location.name)">
+            {{ location.name }} ({{ location.count }})
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Content - Events Grid -->
+    <div class="events-content">
+      <div class="events-grid">
+        <div class="event-card" *ngFor="let event of filteredEvents">
+          <div class="event-poster">
+            <img [src]="event.image" [alt]="event.title">
+            <div class="discount-badge">{{ event.discount }}</div>
+          </div>
+          <div class="event-details">
+            <h3 class="event-title">{{ event.title }}</h3>
+            <div class="event-location">{{ event.location }}</div>
+            <div class="event-datetime">{{ event.datetime }}</div>
+            <div class="event-tags">
+              <span class="event-tag" *ngFor="let tag of event.tags">{{ tag }}</span>
+            </div>
+            <div class="event-price">₹ {{ event.price }} Onwards</div>
+            <button class="book-ticket-btn" (click)="bookTicket(event)">Book Ticket</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  

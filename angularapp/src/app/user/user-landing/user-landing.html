@@ -1,0 +1,347 @@
+<!-- EventIfy-Inspired Single Page -->
+<div class="landing-container">
+  <!-- Modern Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo">
+        <span class="logo-icon">🎫</span>
+        <span class="logo-text">Event<span class="accent">Ify</span></span>
+      </div>
+    </div>
+    
+    <div class="nav-center">
+      <ul class="nav-links">
+        <li><a class="nav-link" href="#venues">Venues</a></li>
+        <li><a class="nav-link" href="#events">Events</a></li>
+        <li><a class="nav-link" href="#gallery">Gallery</a></li>
+      </ul>
+      <div class="location-selector" (click)="toggleCityModal()">
+        <span class="location-icon">📍</span>
+        <span class="location-text">{{ selectedCity }}</span>
+      </div>
+    </div>
+    
+    <div class="nav-actions">
+      <div class="search-container">
+        <div class="search-icon">🔍</div>
+        <input type="text" placeholder="Search..." class="search-input">
+      </div>
+      <div class="action-buttons">
+        <button class="btn-buy-tickets" (click)="navigateToBooking()">Buy Tickets</button>
+        <button class="btn-host-event">Host Event</button>
+        <span class="login-register" (click)="navigateToLogin()">Login / Register</span>
+      </div>
+      <button class="hamburger-menu">☰</button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <div class="hero-left">
+        <h1 class="hero-title">
+          Experience <span class="highlight">Bengaluru</span> Like Never Before: Book Your Event Tickets Today!
+        </h1>
+        <p class="hero-subtitle">Step Into the Spotlight of Bengaluru's Top Events!</p>
+        <div class="hero-actions">
+          <button class="btn-explore" (click)="navigateToBooking()">
+            Explore Events
+            <span class="btn-arrow">→</span>
+          </button>
+          <button class="btn-host">Host an Event</button>
+        </div>
+      </div>
+      
+      <div class="hero-right">
+        <div class="featured-event-card">
+          <div class="event-decoration">
+            <div class="stars">⭐⭐⭐⭐⭐</div>
+            <div class="bunting">🎉🎊🎈🎉🎊</div>
+          </div>
+          <div class="event-brand">sunburn UNION</div>
+          <h2 class="event-title">DANDIYA 2025</h2>
+          <div class="event-location">KORAMANGALA</div>
+          <div class="event-date">22 SEPT - 01 OCT</div>
+          <div class="event-features">
+            LIVE MUSIC | DJ | DHOL | FESTIVE DECOR<br>
+            PHOTO BOOTH | GARBA DANCERS & MANY MORE
+          </div>
+          <div class="tickets-on">
+            TICKETS ON
+            <span class="tickets-logo">EventIfy</span>
+          </div>
+          <div class="event-image">
+            <img src="https://i.pinimg.com/736x/45/1a/2e/451a2e2a2ac7a3c01e28fac02a404066.jpg" alt="Dandiya Event">
+            <div class="discount-badge">
+              FLAT ₹200 OFF<br>
+              EXCLUSIVE ON EVENTIFY
+            </div>
+          </div>
+          <div class="event-details">
+            <div class="event-name">Navratri Dandiya Mahotsav 2...</div>
+            <div class="event-venue">Sunburn Union</div>
+          </div>
+          <button class="btn-book-ticket" (click)="navigateToBooking()">
+            Book Your Ticket
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Events Section -->
+  <section class="featured-events-section" id="events">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Featured Events</h2>
+        <button class="view-all-btn" (click)="toggleAllEvents()">View All Events</button>
+      </div>
+      
+      <div class="events-carousel" 
+           (mouseenter)="onEventSliderHover()" 
+           (mouseleave)="onEventSliderLeave()">
+        <button class="carousel-arrow prev" (click)="prevEventSlide()" [disabled]="!canSlidePrev()">
+          ←
+        </button>
+        
+        <div class="events-track" 
+             (touchstart)="onTouchStart($event)" 
+             (touchend)="onTouchEnd($event)"
+             (mousedown)="onMouseDown($event)" 
+             (mouseup)="onMouseUp($event)">
+          <div class="event-ticket" *ngFor="let event of getVisibleEvents()">
+            <div class="ticket-poster">
+              <img [src]="event.image" [alt]="event.title">
+              <div class="discount-badge">10% OFF*</div>
+            </div>
+            <div class="ticket-details">
+              <h3 class="ticket-title">{{ event.title }}</h3>
+              <div class="ticket-location">{{ event.location }}</div>
+              <div class="ticket-datetime">{{ event.datetime }}</div>
+              <div class="ticket-tags">
+                <span class="tag" *ngFor="let tag of event.tags">{{ tag }}</span>
+              </div>
+              <div class="ticket-price">₹ {{ event.price }} Onwards</div>
+            </div>
+          </div>
+        </div>
+        
+        <button class="carousel-arrow next" (click)="nextEventSlide()" [disabled]="!canSlideNext()">
+          →
+        </button>
+      </div>
+      
+      <div class="explore-all">
+        <button class="btn-explore-all">Explore All Events</button>
+      </div>
+      
+      <!-- All Events Grid -->
+      <div class="all-events-grid" [class.show]="showAllEvents">
+        <div class="grid-header">
+          <h3 class="grid-title">All Events</h3>
+          <button class="close-grid-btn" (click)="toggleAllEvents()">✕</button>
+        </div>
+        
+        <div class="events-grid">
+          <div class="event-card" *ngFor="let event of featuredEvents">
+            <div class="card-poster">
+              <img [src]="event.image" [alt]="event.title">
+              <div class="card-discount-badge">10% OFF*</div>
+            </div>
+            <div class="card-details">
+              <h4 class="card-title">{{ event.title }}</h4>
+              <div class="card-location">{{ event.location }}</div>
+              <div class="card-datetime">{{ event.datetime }}</div>
+              <div class="card-tags">
+                <span class="card-tag" *ngFor="let tag of event.tags">{{ tag }}</span>
+              </div>
+              <div class="card-price">₹ {{ event.price }} Onwards</div>
+              <button class="card-book-btn" (click)="navigateToBooking()">Book Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Venues Section -->
+  <section class="venues-section" id="venues">
+    <div class="container">
+      <div class="venues-banner">
+        <div class="banner-content">
+          <h2 class="banner-title">Checkout the most Happening<br>Venues in the City</h2>
+          <p class="banner-subtitle">For Discounts, Ambience, Events & more</p>
+          <button class="btn-explore-venues">
+            Explore Venues
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+        <div class="banner-images">
+          <div class="image-collage">
+            <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=300&h=200&fit=crop" alt="Venue 1">
+            <img src="https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=300&h=200&fit=crop" alt="Venue 2">
+            <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=300&h=200&fit=crop" alt="Venue 3">
+            <img src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=300&h=200&fit=crop" alt="Venue 4">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section class="gallery-section" id="gallery">
+    <div class="container">
+      <h2 class="gallery-title">Gallery</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item" *ngFor="let venue of galleryVenues">
+          <img [src]="venue.image" [alt]="venue.name">
+          <div class="venue-name">{{ venue.name }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <!-- Top Section: Information Categories -->
+    <div class="footer-top">
+      <div class="container">
+        <div class="footer-columns">
+          <div class="footer-column">
+            <h3 class="column-title">Places In Bengaluru</h3>
+            <ul class="footer-links">
+              <li><a href="#">Koramangala</a></li>
+              <li><a href="#">Ashok Nagar</a></li>
+              <li><a href="#">Rajarajeshwari Nagar</a></li>
+              <li><a href="#">Bidare Agraha</a></li>
+              <li><a href="#">Shivaji Nagar</a></li>
+              <li><a href="#">HSR Layout</a></li>
+            </ul>
+          </div>
+          
+          <div class="footer-column">
+            <h3 class="column-title">Party Venues</h3>
+            <ul class="footer-links">
+              <li><a href="#">BOHO-Sarjapura</a></li>
+              <li><a href="#">Macaw 2.0</a></li>
+              <li><a href="#">THE FIXX</a></li>
+              <li><a href="#">Tesorio</a></li>
+              <li><a href="#">SkyDeck</a></li>
+              <li><a href="#">OIA</a></li>
+            </ul>
+          </div>
+          
+          <div class="footer-column">
+            <h3 class="column-title">Trending Events In Bengaluru</h3>
+            <ul class="footer-links">
+              <li><a href="#">Dandiya and DJ Fusion</a></li>
+              <li><a href="#">Dandiya night</a></li>
+              <li><a href="#">Dandiya Utsav 2025 At Nex...</a></li>
+              <li><a href="#">DANDIYA GARBA</a></li>
+              <li><a href="#">Navratri Dandiya Mahotsav ...</a></li>
+              <li><a href="#">RR Nagar Dhandiya Nights ...</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Divider Line -->
+    <div class="footer-divider"></div>
+    
+    <!-- Middle Section: Branding, Contact, and Social Media -->
+    <div class="footer-middle">
+      <div class="container">
+        <div class="footer-middle-content">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <span class="logo-tickets">Event</span><span class="logo-que">Ify</span>
+            </div>
+            <div class="contact-info">
+              <p class="address">
+                Trux space, Mahaganapathi Nagar, 6th phase 1st stage, Rajaji Nagar Industrial Town, Rajajinagar, Bengaluru, Karnataka 560010
+              </p>
+              <p class="support-email">support@eventify.com</p>
+              <p class="support-phone">+91 8147113798 / 9071285757</p>
+            </div>
+          </div>
+          
+          <div class="social-media">
+            <a href="#" class="social-icon instagram">📷</a>
+            <a href="#" class="social-icon facebook">f</a>
+            <a href="#" class="social-icon twitter">𝕏</a>
+            <a href="#" class="social-icon linkedin">in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Bottom Section: Legal and Business Links -->
+    <div class="footer-bottom">
+      <div class="container">
+        <div class="footer-bottom-content">
+          <div class="legal-links">
+            <a href="#">Our Business Site</a>
+            <a href="#">Blog</a>
+            <a href="#">Terms & Conditions</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Refund & Cancellation Policy</a>
+            <a href="#">App Live</a>
+          </div>
+          <div class="copyright">
+            Copyright © 2024 EventIfy Pvt. Ltd. All rights reserved
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- City Selection Modal -->
+  <div class="city-modal-overlay" [class.active]="showCityModal" (click)="closeCityModal()">
+    <div class="city-modal" (click)="$event.stopPropagation()">
+      <!-- Search Bar -->
+      <div class="modal-search">
+        <div class="search-icon">🔍</div>
+        <input type="text" placeholder="Search for your city" class="search-input" [(ngModel)]="citySearchQuery" (input)="filterCities()">
+      </div>
+      
+      <!-- Detect Location -->
+      <div class="detect-location" (click)="detectLocation()">
+        <span class="detect-icon">🎯</span>
+        <span class="detect-text">Detect my location</span>
+      </div>
+      
+      <!-- Popular Cities -->
+      <div class="popular-cities">
+        <h3 class="section-title">Popular Cities</h3>
+        <div class="cities-grid">
+          <div class="city-item" *ngFor="let city of popularCities" (click)="selectCity(city)">
+            <div class="city-icon" [innerHTML]="city.icon"></div>
+            <span class="city-name">{{ city.name }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Other Cities -->
+      <div class="other-cities">
+        <h3 class="section-title">Other Cities</h3>
+        <div class="cities-list">
+          <div class="city-row" *ngFor="let cityRow of filteredOtherCities">
+            <span class="city-name" 
+                  *ngFor="let city of cityRow" 
+                  (click)="selectCity(city)"
+                  [class.selected]="city.name === selectedCity">
+              {{ city.name }}
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Hide Cities -->
+      <div class="hide-cities" (click)="closeCityModal()">
+        Hide all cities
+      </div>
+    </div>
+  </div>
+</div>
