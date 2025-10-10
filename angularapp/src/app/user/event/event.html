@@ -6,6 +6,12 @@
   <div class="main-container">
     <!-- Main Content Area -->
     <div class="content-area">
+      <!-- Location Indicator -->
+      <div class="location-indicator" *ngIf="selectedLocation">
+        <span class="location-icon">📍</span>
+        <span class="location-text">Showing events in {{ selectedLocation }}</span>
+      </div>
+
       <!-- Top Search and Filter Bar -->
       <div class="top-bar">
         <div class="search-container">

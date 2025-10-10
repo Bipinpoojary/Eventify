@@ -128,32 +128,6 @@
             </div>
           </div>
 
-          <!-- Booking Alert -->
-          <div class="booking-alert" *ngIf="selectedEvent.bookingAlert">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <span>{{ selectedEvent.bookingAlert }}</span>
-          </div>
-
-          <!-- Pricing and Booking -->
-          <div class="booking-section">
-            <div class="pricing-info">
-              <div class="price">₹{{ selectedEvent.price }} onwards</div>
-              <div class="availability" [class.available]="selectedEvent.available">
-                {{ selectedEvent.available ? 'Available' : 'Sold Out' }}
-              </div>
-            </div>
-            
-            <button class="book-now-btn" 
-                    [class.sold-out]="!selectedEvent.available"
-                    [disabled]="!selectedEvent.available"
-                    (click)="proceedToBooking()">
-              {{ selectedEvent.available ? 'Book Now' : 'Sold Out' }}
-            </button>
-          </div>
         </div>
       </div>
     </div>

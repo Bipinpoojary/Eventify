@@ -1,10 +1,12 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HeaderComponent } from '../../components/header/header.component';
 import { ApiService } from '../../service/api.service';
+import { LocationService } from '../../service/location.service';
 import { Event as EventModel } from '../../model/event.model';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-event',
@@ -13,34 +15,61 @@ import { Event as EventModel } from '../../model/event.model';
   templateUrl: './event.html',
   styleUrls: ['./event.css']
 })
-export class EventComponent implements OnInit {
+export class EventComponent implements OnInit, OnDestroy {
   searchQuery: string = '';
   activeTimeFilter: string = 'all';
   filteredEvents: EventModel[] = [];
   events: EventModel[] = [];
   loading = true;
   error: string | null = null;
+  selectedLocation: string = '';
+  private subscriptions: Subscription[] = [];
 
-  constructor(private router: Router, private apiService: ApiService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private router: Router, 
+    private apiService: ApiService, 
+    private cdr: ChangeDetectorRef,
+    private locationService: LocationService
+  ) {}
 
   ngOnInit(): void {
+    // Subscribe to location changes
+    this.subscriptions.push(
+      this.locationService.selectedLocation$.subscribe(location => {
+        this.selectedLocation = location;
+        console.log('Events: Location changed to', location);
+        this.loadEvents();
+      })
+    );
+    
+    // Get initial location
+    this.selectedLocation = this.locationService.getCurrentLocation();
     this.loadEvents();
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 
   loadEvents(): void {
     this.loading = true;
     this.error = null;
+    console.log('Loading events for location:', this.selectedLocation);
     
     this.apiService.getAllEvents().subscribe({
       next: (events) => {
-        this.events = events.map(event => ({
+        // Process all events and add banner images
+        const allEvents = events.map(event => ({
           ...event,
           bannerImage: this.getEventImage(event)
         }));
+        
+        // Filter events by selected location
+        this.events = this.filterEventsByLocation(allEvents, this.selectedLocation);
         this.filteredEvents = [...this.events];
         this.loading = false;
         this.cdr.detectChanges();
-        console.log('Loaded events from database:', this.events.length);
+        console.log(`Loaded ${this.events.length} events for location: ${this.selectedLocation}`);
       },
       error: (error) => {
         console.error('Error loading events:', error);
@@ -50,6 +79,34 @@ export class EventComponent implements OnInit {
         this.filteredEvents = [];
         this.cdr.detectChanges();
       }
+    });
+  }
+
+  private filterEventsByLocation(events: EventModel[], location: string): EventModel[] {
+    if (!location || location === 'all') {
+      return events;
+    }
+    
+    return events.filter(event => {
+      const eventCity = event.venue?.city?.toLowerCase();
+      const selectedCity = location.toLowerCase();
+      
+      // Handle different city name variations
+      const cityMappings: { [key: string]: string[] } = {
+        'delhi': ['delhi', 'delhi-ncr', 'new delhi'],
+        'mumbai': ['mumbai', 'bombay'],
+        'bangalore': ['bangalore', 'bengaluru'],
+        'hyderabad': ['hyderabad'],
+        'kolkata': ['kolkata', 'calcutta'],
+        'chennai': ['chennai', 'madras'],
+        'pune': ['pune'],
+        'ahmedabad': ['ahmedabad'],
+        'jaipur': ['jaipur'],
+        'chandigarh': ['chandigarh']
+      };
+      
+      const mappedCities = cityMappings[selectedCity] || [selectedCity];
+      return mappedCities.some(city => eventCity?.includes(city));
     });
   }
 
@@ -133,6 +190,7 @@ export class EventComponent implements OnInit {
     }
 
     this.filteredEvents = filtered;
+    console.log(`Applied filters: ${this.filteredEvents.length} events remaining for ${this.selectedLocation}`);
   }
 
   private isToday(dateTime: string): boolean {

@@ -17,12 +17,10 @@ interface EventDetails {
   genre: string;
   venue: string;
   price: string;
-  available: boolean;
   interestCount: number;
   isInterested: boolean;
   categories: string[];
   sponsors?: string[];
-  bookingAlert?: string;
 }
 
 @Component({
@@ -56,12 +54,10 @@ export class BookingComponent implements OnInit {
       genre: 'Bollywood, Folk, Fusion, Indian pop, Indie',
       venue: 'Gymkhana Club: Sec 29, Gurugram',
       price: '299',
-      available: true,
       interestCount: 188,
       isInterested: false,
       categories: ['Concerts', 'Music Shows'],
       sponsors: ['NBT नवभारत टाइम्स', 'Bennett & Coleman THE TIMES OF INDIA', 'महाराष्ट्र टाइम्स'],
-      bookingAlert: 'Bookings are filling fast for Delhi-NCR'
     },
     2: {
       id: 2,
@@ -75,7 +71,6 @@ export class BookingComponent implements OnInit {
       genre: 'Folk, Traditional, Cultural',
       venue: 'Nexus Mall, Koramangala, Bengaluru',
       price: '499',
-      available: true,
       interestCount: 245,
       isInterested: false,
       categories: ['Festivals', 'Cultural Events']
@@ -92,7 +87,6 @@ export class BookingComponent implements OnInit {
       genre: 'Folk, Traditional, Garba',
       venue: 'HOWLN PUB, Bengaluru',
       price: '199',
-      available: true,
       interestCount: 156,
       isInterested: false,
       categories: ['Cultural Events', 'Dance']
@@ -109,7 +103,6 @@ export class BookingComponent implements OnInit {
       genre: 'Electronic, EDM, House, Techno',
       venue: 'Club Cubana, Bengaluru',
       price: '799',
-      available: true,
       interestCount: 324,
       isInterested: false,
       categories: ['Concerts', 'Electronic Music']
@@ -126,7 +119,6 @@ export class BookingComponent implements OnInit {
       genre: 'Bollywood, Pop, Dance',
       venue: 'Hard Rock Cafe, Bengaluru',
       price: '599',
-      available: true,
       interestCount: 198,
       isInterested: false,
       categories: ['Concerts', 'Bollywood Music']
@@ -143,7 +135,6 @@ export class BookingComponent implements OnInit {
           genre: 'Hip Hop, Rap, Urban',
           venue: 'Social, Bengaluru',
           price: '399',
-          available: true,
           interestCount: 267,
           isInterested: false,
           categories: ['Concerts', 'Hip Hop', 'Battle']
@@ -161,12 +152,10 @@ export class BookingComponent implements OnInit {
           genre: 'Folk, Traditional, Garba, Dandiya',
           venue: 'Sunburn Union, Koramangala, Bengaluru',
           price: '500',
-          available: true,
           interestCount: 93,
           isInterested: false,
           categories: ['Festivals', 'Cultural Events', 'Dandiya'],
           sponsors: ['Sunburn Union', 'Eventify Official'],
-          bookingAlert: 'Navratri special - Limited tickets available'
         },
         8: {
           id: 8,
@@ -180,12 +169,10 @@ export class BookingComponent implements OnInit {
           genre: 'Electronic, EDM, House, Techno',
           venue: 'BOHO Sarjapura, Bengaluru',
           price: '500',
-          available: true,
           interestCount: 643,
           isInterested: false,
           categories: ['Festivals', 'Electronic Music', 'EDM'],
           sponsors: ['BOHO Events', 'Electronic Music Society'],
-          bookingAlert: 'Early bird discount available - Book now!'
         },
         9: {
           id: 9,
@@ -199,12 +186,10 @@ export class BookingComponent implements OnInit {
           genre: 'Comedy, Stand-up, Entertainment',
           venue: 'THE FIXX Indiranagar, Bengaluru',
           price: '500',
-          available: true,
           interestCount: 749,
           isInterested: false,
           categories: ['Comedy', 'Entertainment', 'Stand-up'],
           sponsors: ['THE FIXX', 'Comedy Central'],
-          bookingAlert: 'Combo offer includes dinner - Limited seats!'
         },
         10: {
           id: 10,
@@ -218,12 +203,10 @@ export class BookingComponent implements OnInit {
           genre: 'Bollywood, Dance, Pop, Entertainment',
           venue: 'Tesorio HSR, Bengaluru',
           price: '500',
-          available: true,
           interestCount: 475,
           isInterested: false,
           categories: ['Bollywood', 'Dance', 'Entertainment'],
           sponsors: ['Tesorio Events', 'Bollywood Music'],
-          bookingAlert: 'Group discount available for 4+ people'
         },
         11: {
           id: 11,
@@ -237,12 +220,10 @@ export class BookingComponent implements OnInit {
           genre: 'Electronic, House, Commercial, Party',
           venue: 'SkyDeck Koramangala, Bengaluru',
           price: '500',
-          available: true,
           interestCount: 527,
           isInterested: false,
           categories: ['Parties', 'Rooftop Events', 'Nightlife'],
           sponsors: ['SkyDeck', 'Premium Events'],
-          bookingAlert: 'Happy hour 50% off on all drinks'
         },
         // Concert Events
         101: {
@@ -257,11 +238,9 @@ export class BookingComponent implements OnInit {
           genre: 'Rock, Alternative, Metal',
           venue: 'Concert Hall Bengaluru',
           price: '1500',
-          available: true,
           interestCount: 2500,
           isInterested: false,
           categories: ['Concerts', 'Rock Music'],
-          bookingAlert: 'Limited seats available for this rock concert'
         },
         102: {
           id: 102,
@@ -275,7 +254,6 @@ export class BookingComponent implements OnInit {
           genre: 'Jazz, Blues, Soul',
           venue: 'Jazz Club Bengaluru',
           price: '800',
-          available: true,
           interestCount: 1200,
           isInterested: false,
           categories: ['Concerts', 'Jazz Music']
@@ -292,7 +270,6 @@ export class BookingComponent implements OnInit {
           genre: 'Classical, Indian Classical, Instrumental',
           venue: 'Classical Hall Bengaluru',
           price: '1200',
-          available: true,
           interestCount: 1800,
           isInterested: false,
           categories: ['Concerts', 'Classical Music']
@@ -310,11 +287,9 @@ export class BookingComponent implements OnInit {
           genre: 'Cultural, Traditional, Folk',
           venue: 'Festival Grounds Bengaluru',
           price: '500',
-          available: true,
           interestCount: 4500,
           isInterested: false,
           categories: ['Festivals', 'Cultural Events'],
-          bookingAlert: 'Multi-day festival with various activities'
         },
         202: {
           id: 202,
@@ -328,7 +303,6 @@ export class BookingComponent implements OnInit {
           genre: 'Food, Culinary, International',
           venue: 'Food Court Bengaluru',
           price: '300',
-          available: true,
           interestCount: 3200,
           isInterested: false,
           categories: ['Festivals', 'Food Events']
@@ -345,7 +319,6 @@ export class BookingComponent implements OnInit {
           genre: 'Art, Craft, Traditional, Contemporary',
           venue: 'Art Gallery Bengaluru',
           price: '200',
-          available: true,
           interestCount: 2800,
           isInterested: false,
           categories: ['Festivals', 'Art Events']
@@ -363,11 +336,9 @@ export class BookingComponent implements OnInit {
           genre: 'Electronic, House, Commercial',
           venue: 'Rooftop Lounge Bengaluru',
           price: '2000',
-          available: true,
           interestCount: 3200,
           isInterested: false,
           categories: ['Parties', 'Rooftop Events'],
-          bookingAlert: 'Premium rooftop experience with city views'
         },
         302: {
           id: 302,
@@ -381,7 +352,6 @@ export class BookingComponent implements OnInit {
           genre: 'Electronic, Pool Party, Summer',
           venue: 'Pool Club Bengaluru',
           price: '1500',
-          available: true,
           interestCount: 2800,
           isInterested: false,
           categories: ['Parties', 'Pool Events']
@@ -398,11 +368,9 @@ export class BookingComponent implements OnInit {
           genre: 'Electronic, EDM, House, Techno',
           venue: 'Nightclub Bengaluru',
           price: '2500',
-          available: true,
           interestCount: 2800,
           isInterested: false,
           categories: ['Parties', 'Nightclub Events'],
-          bookingAlert: 'VIP experience with premium service'
         }
       };
 
@@ -460,18 +428,6 @@ export class BookingComponent implements OnInit {
     }
   }
 
-  proceedToBooking(): void {
-    if (this.selectedEvent) {
-      // Navigate to payment/checkout page
-      this.router.navigate(['/user/payment'], {
-        queryParams: {
-          eventId: this.selectedEvent.id,
-          eventTitle: this.selectedEvent.title,
-          price: this.selectedEvent.price
-        }
-      });
-    }
-  }
 
   goBack(): void {
     this.router.navigate(['/user/event']);

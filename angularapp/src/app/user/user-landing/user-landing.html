@@ -40,37 +40,10 @@
     </div>
     
     <div class="nav-actions">
-        <div class="search-container">
-        <div class="search-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <input 
-          type="text" 
-          placeholder="Search events, organizers, venues..." 
-          class="search-input"
-          [(ngModel)]="searchQuery"
-          (input)="onSearchInput($event)"
-          (keypress)="onSearchKeyPress($event)"
-          (blur)="hideSearchSuggestions()"
-        >
-        <!-- Search Suggestions Dropdown -->
-        <div class="search-suggestions" *ngIf="showSearchSuggestions && searchSuggestions.length > 0">
-          <div 
-            class="suggestion-item" 
-            *ngFor="let suggestion of searchSuggestions"
-            (click)="selectSuggestion(suggestion)"
-          >
-            <span class="suggestion-icon">🔍</span>
-            {{ suggestion }}
-          </div>
-        </div>
-      </div>
       <div class="action-buttons">
         <button class="btn-buy-tickets" (click)="navigateToBooking()">
           <span class="btn-icon">🎫</span>
-          <span class="btn-text">Buy Tickets</span>
+          <span class="btn-text">My Bookings</span>
         </button>
         <div class="notification-bell" *ngIf="isLoggedIn()" (click)="showNotifications = !showNotifications">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -84,10 +57,10 @@
             <span class="btn-text">Login</span>
             <span class="btn-arrow">→</span>
           </button>
-          <button class="btn-dashboard" (click)="navigateToDashboard()" *ngIf="isLoggedIn()">
+          <!-- <button class="btn-dashboard" (click)="navigateToDashboard()" *ngIf="isLoggedIn()">
             <span class="btn-icon">👤</span>
             <span class="btn-text">Dashboard</span>
-          </button>
+          </button> -->
         </div>
       </div>
       <button class="hamburger-menu">
