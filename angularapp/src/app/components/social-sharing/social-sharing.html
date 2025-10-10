@@ -1,0 +1,166 @@
+<div class="social-sharing-container">
+  <!-- Social Sharing Section -->
+  <div class="sharing-section">
+    <h3>📢 Share this Event</h3>
+    <p>Let your friends know about this amazing event!</p>
+    
+    <div class="share-buttons">
+      <button 
+        *ngFor="let platform of socialPlatforms" 
+        class="share-btn"
+        [style.background-color]="platform.color"
+        (click)="shareEvent(platform)"
+        [title]="'Share on ' + platform.platform"
+      >
+        <span class="platform-icon">{{ platform.icon }}</span>
+        <span class="platform-name">{{ platform.platform }}</span>
+      </button>
+      
+      <button class="share-btn copy-btn" (click)="copyLink()" title="Copy Link">
+        <span class="platform-icon">🔗</span>
+        <span class="platform-name">Copy Link</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div class="reviews-section">
+    <div class="reviews-header">
+      <h3>⭐ Reviews & Ratings</h3>
+      <div class="rating-summary">
+        <div class="average-rating">
+          <span class="rating-number">{{ getAverageRating() }}</span>
+          <div class="stars">
+            <span *ngFor="let star of getStars(getAverageRating())" class="star">{{ star }}</span>
+          </div>
+          <span class="rating-count">({{ reviews.length }} reviews)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rating Distribution -->
+    <div class="rating-distribution">
+      <div *ngFor="let rating of [5,4,3,2,1]" class="rating-bar">
+        <span class="rating-label">{{ rating }}★</span>
+        <div class="bar-container">
+          <div 
+            class="bar-fill" 
+            [style.width.%]="(getRatingDistribution()[rating] / reviews.length) * 100"
+          ></div>
+        </div>
+        <span class="rating-count">{{ getRatingDistribution()[rating] }}</span>
+      </div>
+    </div>
+
+    <!-- Add Review Button -->
+    <button 
+      class="add-review-btn" 
+      (click)="showReviewForm = !showReviewForm"
+      *ngIf="!showReviewForm"
+    >
+      <span class="btn-icon">✍️</span>
+      Write a Review
+    </button>
+
+    <!-- Review Form -->
+    <div *ngIf="showReviewForm" class="review-form">
+      <h4>Write Your Review</h4>
+      <form (ngSubmit)="submitReview()">
+        <div class="rating-input">
+          <label>Rating:</label>
+          <div class="star-rating">
+            <button 
+              *ngFor="let star of [1,2,3,4,5]" 
+              type="button"
+              class="star-btn"
+              [class.active]="star <= newReview.rating"
+              (click)="newReview.rating = star"
+            >
+              ★
+            </button>
+          </div>
+        </div>
+        
+        <div class="comment-input">
+          <label for="review-comment">Your Review:</label>
+          <textarea 
+            id="review-comment"
+            [(ngModel)]="newReview.comment" 
+            name="comment"
+            placeholder="Share your experience with this event..."
+            rows="4"
+            required
+          ></textarea>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" (click)="showReviewForm = false">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="loading">
+            {{ loading ? 'Submitting...' : 'Submit Review' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Reviews List -->
+    <div class="reviews-list" *ngIf="!loading">
+      <div *ngFor="let review of reviews" class="review-item">
+        <div class="review-header">
+          <div class="user-info">
+            <img 
+              [src]="review.userAvatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face'" 
+              [alt]="review.userName"
+              class="user-avatar"
+            >
+            <div class="user-details">
+              <h5 class="user-name">
+                {{ review.userName }}
+                <span *ngIf="review.verified" class="verified-badge">✓</span>
+              </h5>
+              <div class="review-meta">
+                <div class="review-rating">
+                  <span *ngFor="let star of getStars(review.rating)" class="star">{{ star }}</span>
+                </div>
+                <span class="review-date">{{ formatDate(review.createdAt) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="review-content">
+          <p>{{ review.comment }}</p>
+        </div>
+        
+        <div class="review-actions">
+          <button 
+            class="helpful-btn" 
+            (click)="markHelpful(review)"
+            [class.helpful]="review.helpful > 0"
+          >
+            <span class="btn-icon">👍</span>
+            Helpful ({{ review.helpful }})
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Loading reviews...</p>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div *ngIf="success" class="success-message">
+      <span class="success-icon">✅</span>
+      Review submitted successfully!
+    </div>
+    
+    <div *ngIf="error" class="error-message">
+      <span class="error-icon">⚠️</span>
+      {{ error }}
+    </div>
+  </div>
+</div>

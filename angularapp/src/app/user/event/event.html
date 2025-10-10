@@ -1,174 +1,107 @@
 <div class="event-page">
-  <!-- Header -->
-  <div class="event-header">
-    <button class="back-btn" (click)="goBack()">
-      <span class="back-icon">←</span>
-      Back
-    </button>
-    <button class="share-btn" (click)="shareEvent()">
-      <span class="share-icon">📤</span>
-      Share
-    </button>
-  </div>
+  <!-- Main Navigation Header -->
+  <app-header></app-header>
 
-  <!-- Event Banner -->
-  <div class="event-banner">
-    <div class="banner-overlay">
-      <div class="venue-logo">
-        <span class="logo-text">{{ event.organizer }}</span>
-      </div>
-      <h1 class="event-title-banner">{{ event.title }}</h1>
-    </div>
-  </div>
-
-  <!-- Event Info Section -->
-  <div class="event-info-section">
-    <div class="event-meta-grid">
-      <div class="meta-item">
-        <div class="meta-icon">📅</div>
-        <div class="meta-content">
-          <span class="meta-label">Date</span>
-          <span class="meta-value">{{ event.date }}</span>
+  <!-- Main Content Container -->
+  <div class="main-container">
+    <!-- Main Content Area -->
+    <div class="content-area">
+      <!-- Top Search and Filter Bar -->
+      <div class="top-bar">
+        <div class="search-container">
+          <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Search for events"
+            [(ngModel)]="searchQuery"
+            (input)="onSearchChange()"
+          >
+          <span class="search-icon">🔍</span>
+        </div>
+        
+        <div class="time-filters">
+          <button 
+            class="time-tab" 
+            [class.active]="activeTimeFilter === 'all'"
+            (click)="setTimeFilter('all')"
+          >
+            All
+          </button>
+          <button 
+            class="time-tab" 
+            [class.active]="activeTimeFilter === 'today'"
+            (click)="setTimeFilter('today')"
+          >
+            Today
+          </button>
+          <button 
+            class="time-tab" 
+            [class.active]="activeTimeFilter === 'tomorrow'"
+            (click)="setTimeFilter('tomorrow')"
+          >
+            Tomorrow
+          </button>
+          <button 
+            class="time-tab" 
+            [class.active]="activeTimeFilter === 'weekend'"
+            (click)="setTimeFilter('weekend')"
+          >
+            This Weekend
+          </button>
         </div>
       </div>
-      
-      <div class="meta-item">
-        <div class="meta-icon">🕐</div>
-        <div class="meta-content">
-          <span class="meta-label">Time</span>
-          <span class="meta-value">{{ event.time }}</span>
-        </div>
-      </div>
-      
-      <div class="meta-item">
-        <div class="meta-icon">📍</div>
-        <div class="meta-content">
-          <span class="meta-label">Venue</span>
-          <span class="meta-value">{{ event.venue }}</span>
-        </div>
-      </div>
-      
-      <div class="meta-item">
-        <div class="meta-icon">🏢</div>
-        <div class="meta-content">
-          <span class="meta-label">Location</span>
-          <span class="meta-value">{{ event.location }}</span>
-        </div>
-      </div>
-      
-      <div class="meta-item">
-        <div class="meta-icon organizer-icon">SU</div>
-        <div class="meta-content">
-          <span class="meta-label">Organizer</span>
-          <span class="meta-value">{{ event.organizer }}</span>
-        </div>
-      </div>
-    </div>
 
-    <!-- Exclusive Deal Banner -->
-    <div class="exclusive-deal">
-      <span class="deal-text">Exclusive Deal Flat Rs {{ event.discount }} OFF</span>
-    </div>
-
-    <!-- Price and Booking Section -->
-    <div class="price-book-section">
-      <div class="price-info">
-        <span class="current-price">₹ {{ event.price }} Only</span>
-        <span class="original-price">₹ {{ event.originalPrice }}</span>
-      </div>
-      <button class="book-now-btn" (click)="bookNow()">Book Now</button>
-    </div>
-  </div>
-
-  <!-- Navigation Tabs -->
-  <div class="event-tabs">
-    <button class="tab-button" 
-            [class.active]="activeTab === 'details'" 
-            (click)="setActiveTab('details')">
-      Details
-    </button>
-    <button class="tab-button" 
-            [class.active]="activeTab === 'terms'" 
-            (click)="setActiveTab('terms')">
-      T&C
-    </button>
-    <button class="tab-button" 
-            [class.active]="activeTab === 'other'" 
-            (click)="setActiveTab('other')">
-      Other Events
-    </button>
-  </div>
-
-  <!-- Tab Content -->
-  <div class="tab-content">
-    <!-- Details Tab -->
-    <div class="tab-panel" *ngIf="activeTab === 'details'">
-      <div class="event-description">
-        <div class="description-paragraph" [innerHTML]="formatDescription(event.description)"></div>
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading events...</p>
       </div>
 
-      <!-- Discounts Section -->
-      <div class="discounts-section">
-        <h3 class="discounts-title">Available Discounts</h3>
-        <div class="discount-card" *ngFor="let discount of discounts; let i = index">
-          <div class="discount-header" (click)="toggleDiscount(i)">
-            <span class="discount-title">{{ discount.title }}</span>
-            <span class="discount-arrow" [class.expanded]="discount.expanded">▼</span>
+      <!-- Error State -->
+      <div class="error-state" *ngIf="error && !loading">
+        <div class="error-icon">⚠️</div>
+        <p>{{ error }}</p>
+        <button class="retry-btn" (click)="loadEvents()">Try Again</button>
+      </div>
+
+      <!-- Events Grid -->
+      <div class="events-grid" *ngIf="!loading && !error">
+        <div class="event-card" *ngFor="let event of filteredEvents" (click)="bookEvent(event)">
+          <div class="card-banner">
+            <img [src]="event.bannerImage" [alt]="event.title" class="banner-image">
+            <div class="discount-badge" *ngIf="getEventDiscount(event)">
+              {{ getEventDiscount(event) }}
+            </div>
+            <div class="filling-fast-tag" *ngIf="isEventFillingFast(event)">
+              <span class="clock-icon">⏰</span>
+              Filling Fast
+            </div>
           </div>
           
-          <div class="discount-content" [class.expanded]="discount.expanded">
-            <p class="discount-description">{{ discount.description }}</p>
-            <div class="discount-code">
-              Code: <strong>{{ discount.code }}</strong>
+          <div class="card-content">
+            <h3 class="event-title">{{ event.title }}</h3>
+            <p class="venue-info">{{ event.venue?.name || 'TBD' }}, {{ event.venue?.city || 'TBD' }}</p>
+            <p class="event-datetime">{{ formatEventDateTime(event.startTime) }}</p>
+            
+            <div class="event-tags">
+              <span class="tag">{{ event.category }}</span>
+              <span class="tag" *ngIf="event.venue?.city">{{ event.venue?.city }}</span>
+              <span class="tag">{{ getEventStatusText(event.status) }}</span>
+            </div>
+            
+            <div class="card-footer">
+              <span class="price">{{ getEventPrice(event) }}</span>
+              <button class="book-btn">Book Now</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Event Location -->
-      <div class="location-section">
-        <h3 class="location-title">Event Location</h3>
-        <div class="location-details">
-          <strong>{{ event.venue }}</strong>
-          <p>{{ event.location }}</p>
-          <button class="view-map-btn">View on Map</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Terms Tab -->
-    <div class="tab-panel" *ngIf="activeTab === 'terms'">
-      <div class="terms-content">
-        <h3>Terms & Conditions</h3>
-        <div class="terms-list">
-          <p>• Tickets are non-refundable and non-transferable</p>
-          <p>• Entry is subject to valid ID proof</p>
-          <p>• Event organizers reserve the right to refuse entry</p>
-          <p>• Age restrictions may apply</p>
-          <p>• Photography and recording may be restricted</p>
-          <p>• Event timings are subject to change</p>
-          <p>• Food and beverages from outside are not allowed</p>
-          <p>• Parking charges may apply separately</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Other Events Tab -->
-    <div class="tab-panel" *ngIf="activeTab === 'other'">
-      <div class="other-events-section">
-        <h3 class="other-events-title">More Events</h3>
-        <div class="other-events-grid">
-          <div class="other-event-card" *ngFor="let otherEvent of getOtherEvents()">
-            <div class="other-event-poster">
-              <img [src]="otherEvent.image" [alt]="otherEvent.title">
-            </div>
-            <div class="other-event-details">
-              <h4 class="other-event-title">{{ otherEvent.title }}</h4>
-              <div class="other-event-date">{{ otherEvent.date }}</div>
-              <div class="other-event-price">₹ {{ otherEvent.price }}</div>
-            </div>
-          </div>
-        </div>
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!loading && !error && filteredEvents.length === 0">
+        <div class="empty-icon">🎫</div>
+        <h3>No events found</h3>
+        <p>Try adjusting your search criteria or check back later for new events.</p>
       </div>
     </div>
   </div>

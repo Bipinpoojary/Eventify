@@ -1,0 +1,304 @@
+<div class="group-booking-container">
+  <div class="booking-header">
+    <h3>👥 Group Booking</h3>
+    <p>Book tickets for your group and save with special discounts!</p>
+  </div>
+
+  <!-- Progress Steps -->
+  <div class="progress-steps">
+    <div 
+      *ngFor="let step of [1,2,3,4]; let i = index" 
+      class="step"
+      [class]="getStepStatus(step)"
+      (click)="goToStep(step)"
+    >
+      <div class="step-number">
+        <span *ngIf="isStepCompleted(step)">✓</span>
+        <span *ngIf="!isStepCompleted(step)">{{ step }}</span>
+      </div>
+      <div class="step-label">
+        <span *ngIf="step === 1">Group Details</span>
+        <span *ngIf="step === 2">Add Members</span>
+        <span *ngIf="step === 3">Review & Confirm</span>
+        <span *ngIf="step === 4">Payment</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 1: Group Details -->
+  <div *ngIf="currentStep === 1" class="step-content">
+    <h4>Group Information</h4>
+    <div class="form-group">
+      <label for="groupName">Group Name *</label>
+      <input 
+        type="text" 
+        id="groupName"
+        [(ngModel)]="groupBooking.groupName" 
+        name="groupName"
+        placeholder="e.g., Company Team, Friends Group, Family Reunion"
+        class="form-input"
+        required
+      >
+    </div>
+    
+    <div class="group-benefits">
+      <h5>Group Booking Benefits:</h5>
+      <ul>
+        <li>💰 <strong>3+ people:</strong> 5% discount</li>
+        <li>💰 <strong>5+ people:</strong> 10% discount</li>
+        <li>💰 <strong>10+ people:</strong> 15% discount</li>
+        <li>🎫 <strong>Priority seating</strong> for group members</li>
+        <li>📧 <strong>Bulk notifications</strong> and updates</li>
+        <li>🎁 <strong>Special group perks</strong> and experiences</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Step 2: Add Members -->
+  <div *ngIf="currentStep === 2" class="step-content">
+    <div class="members-header">
+      <h4>Group Members ({{ groupBooking.members.length }})</h4>
+      <button 
+        class="add-member-btn" 
+        (click)="showAddMemberForm = !showAddMemberForm"
+        *ngIf="!showAddMemberForm"
+      >
+        <span class="btn-icon">➕</span>
+        Add Member
+      </button>
+    </div>
+
+    <!-- Add Member Form -->
+    <div *ngIf="showAddMemberForm" class="add-member-form">
+      <h5>Add New Member</h5>
+      <form (ngSubmit)="addMember()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="memberName">Full Name *</label>
+            <input 
+              type="text" 
+              id="memberName"
+              [(ngModel)]="newMember.name" 
+              name="memberName"
+              placeholder="John Doe"
+              class="form-input"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="memberEmail">Email *</label>
+            <input 
+              type="email" 
+              id="memberEmail"
+              [(ngModel)]="newMember.email" 
+              name="memberEmail"
+              placeholder="john@example.com"
+              class="form-input"
+              required
+            >
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="memberPhone">Phone</label>
+            <input 
+              type="tel" 
+              id="memberPhone"
+              [(ngModel)]="newMember.phone" 
+              name="memberPhone"
+              placeholder="+91 98765 43210"
+              class="form-input"
+            >
+          </div>
+          <div class="form-group">
+            <label for="ticketType">Ticket Type *</label>
+            <select 
+              id="ticketType"
+              [(ngModel)]="newMember.ticketType" 
+              name="ticketType"
+              class="form-input"
+              required
+            >
+              <option value="">Select Ticket Type</option>
+              <option *ngFor="let ticket of ticketTypes" [value]="ticket.type">
+                {{ ticket.type }} - ₹{{ ticket.price }}
+              </option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" (click)="showAddMemberForm = false">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary">
+            Add Member
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Members List -->
+    <div class="members-list" *ngIf="groupBooking.members.length > 0">
+      <div *ngFor="let member of groupBooking.members" class="member-card">
+        <div class="member-info">
+          <div class="member-avatar">
+            {{ member.name.charAt(0).toUpperCase() }}
+          </div>
+          <div class="member-details">
+            <h6>{{ member.name }}</h6>
+            <p>{{ member.email }}</p>
+            <p *ngIf="member.phone">{{ member.phone }}</p>
+          </div>
+        </div>
+        
+        <div class="member-ticket">
+          <select 
+            [value]="member.ticketType"
+            (change)="updateMemberTicketType(member, $any($event.target).value)"
+            class="ticket-select"
+          >
+            <option *ngFor="let ticket of ticketTypes" [value]="ticket.type">
+              {{ ticket.type }} - ₹{{ ticket.price }}
+            </option>
+          </select>
+        </div>
+        
+        <div class="member-price">
+          ₹{{ member.price }}
+        </div>
+        
+        <button 
+          class="remove-member-btn" 
+          (click)="removeMember(member.id)"
+          title="Remove member"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="groupBooking.members.length === 0" class="empty-members">
+      <div class="empty-icon">👥</div>
+      <p>No members added yet. Add at least 2 members to continue.</p>
+    </div>
+  </div>
+
+  <!-- Step 3: Review & Confirm -->
+  <div *ngIf="currentStep === 3" class="step-content">
+    <h4>Review Your Group Booking</h4>
+    
+    <div class="booking-summary">
+      <div class="summary-header">
+        <h5>{{ groupBooking.groupName }}</h5>
+        <span class="member-count">{{ groupBooking.members.length }} members</span>
+      </div>
+      
+      <div class="summary-details">
+        <div class="event-info">
+          <h6>{{ eventTitle }}</h6>
+          <p>Group booking for {{ groupBooking.members.length }} people</p>
+        </div>
+        
+        <div class="pricing-breakdown">
+          <div class="price-item">
+            <span>Subtotal:</span>
+            <span>₹{{ groupBooking.totalAmount }}</span>
+          </div>
+          <div class="price-item discount" *ngIf="groupBooking.discount > 0">
+            <span>Group Discount ({{ getDiscountPercentage() }}%):</span>
+            <span>-₹{{ groupBooking.discount }}</span>
+          </div>
+          <div class="price-item total">
+            <span>Total Amount:</span>
+            <span>₹{{ groupBooking.finalAmount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="booking-expiry">
+      <div class="expiry-warning">
+        <span class="warning-icon">⏰</span>
+        <span>This booking expires in {{ getExpirationTime() }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4: Payment -->
+  <div *ngIf="currentStep === 4" class="step-content">
+    <h4>Payment Information</h4>
+    
+    <div class="payment-summary">
+      <div class="final-amount">
+        <span class="amount-label">Total Amount:</span>
+        <span class="amount-value">₹{{ groupBooking.finalAmount }}</span>
+      </div>
+      <div class="discount-info" *ngIf="groupBooking.discount > 0">
+        <span class="discount-text">You saved ₹{{ groupBooking.discount }} with group discount!</span>
+      </div>
+    </div>
+
+    <div class="payment-methods">
+      <h5>Choose Payment Method:</h5>
+      <div class="payment-options">
+        <label class="payment-option">
+          <input type="radio" name="paymentMethod" value="card" checked>
+          <span class="payment-icon">💳</span>
+          <span>Credit/Debit Card</span>
+        </label>
+        <label class="payment-option">
+          <input type="radio" name="paymentMethod" value="upi">
+          <span class="payment-icon">📱</span>
+          <span>UPI Payment</span>
+        </label>
+        <label class="payment-option">
+          <input type="radio" name="paymentMethod" value="netbanking">
+          <span class="payment-icon">🏦</span>
+          <span>Net Banking</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="step-navigation">
+    <button 
+      class="btn btn-outline" 
+      (click)="previousStep()" 
+      *ngIf="currentStep > 1"
+    >
+      ← Previous
+    </button>
+    
+    <button 
+      class="btn btn-primary" 
+      (click)="nextStep()" 
+      *ngIf="currentStep < totalSteps"
+      [disabled]="!isStepCompleted(currentStep)"
+    >
+      Next →
+    </button>
+    
+    <button 
+      class="btn btn-success" 
+      (click)="submitGroupBooking()" 
+      *ngIf="currentStep === totalSteps"
+      [disabled]="loading"
+    >
+      {{ loading ? 'Processing...' : 'Complete Booking' }}
+    </button>
+  </div>
+
+  <!-- Success/Error Messages -->
+  <div *ngIf="success" class="success-message">
+    <span class="success-icon">✅</span>
+    {{ success }}
+  </div>
+  
+  <div *ngIf="error" class="error-message">
+    <span class="error-icon">⚠️</span>
+    {{ error }}
+  </div>
+</div>

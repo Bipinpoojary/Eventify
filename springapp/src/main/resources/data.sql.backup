@@ -1,0 +1,44 @@
+-- Sample data for Eventify application
+-- This file will be executed when the application starts
+
+-- Insert sample venues
+INSERT INTO venue (name, address_line1, city, state, pincode, capacity, description, image_url, created_at, updated_at) VALUES
+('Sunburn Union', '123 Koramangala Main Road', 'Bengaluru', 'Karnataka', '560034', 500, 'Premium event venue with state-of-the-art facilities', 'https://images.unsplash.com/photo-1571266028243-e68f8570c1e8?w=800&h=400&fit=crop', NOW(), NOW()),
+('BDA Complex Ground', 'Doddabanahalli, Whitefield', 'Bengaluru', 'Karnataka', '560066', 1000, 'Large outdoor venue perfect for festivals', 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&h=400&fit=crop', NOW(), NOW()),
+('TOYRE', 'MG Road, Bengaluru', 'Bengaluru', 'Karnataka', '560001', 300, 'Modern club with excellent sound system', 'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&h=400&fit=crop', NOW(), NOW()),
+('Nexus Mall', 'Koramangala, Bengaluru', 'Bengaluru', 'Karnataka', '560034', 200, 'Shopping mall event space', 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=800&h=400&fit=crop', NOW(), NOW());
+
+-- Insert sample users
+INSERT INTO users (name, email, phone, password_hash, created_at, updated_at) VALUES
+('John Doe', 'john.doe@example.com', '9876543210', 'hashed_password_1', NOW(), NOW()),
+('Jane Smith', 'jane.smith@example.com', '9876543211', 'hashed_password_2', NOW(), NOW()),
+('Admin User', 'admin@eventify.com', '9876543212', 'hashed_password_admin', NOW(), NOW());
+
+-- Insert sample events
+INSERT INTO event (title, category, description, start_time, end_time, venue_id, status, banner_url) VALUES
+('Dandiya and DJ Fusion', 'Festival', 'Experience the best of traditional Dandiya with modern DJ beats', '2024-12-30 19:45:00', '2024-12-30 23:45:00', 1, 'active', 'https://images.unsplash.com/photo-1571266028243-e68f8570c1e8?w=800&h=400&fit=crop'),
+('Dandiya Night Special', 'Cultural', 'Traditional Dandiya celebration with live music', '2024-12-26 16:00:00', '2024-12-26 20:00:00', 2, 'active', 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&h=400&fit=crop'),
+('Dandiya Utsav 2025', 'Festival', 'Grand Navratri celebration with multiple events', '2024-12-27 16:00:00', '2024-12-27 22:00:00', 3, 'active', 'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&h=400&fit=crop'),
+('DANDIYA GARBA', 'Cultural', 'Traditional Garba and Dandiya night', '2024-12-22 16:00:00', '2024-12-22 20:00:00', 4, 'active', 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=800&h=400&fit=crop'),
+('Navratri Dandiya Mahotsav', 'Festival', 'India''s biggest Dandiya celebration', '2024-12-25 18:00:00', '2024-12-25 23:00:00', 1, 'active', 'https://images.unsplash.com/photo-1571266028243-e68f8570c1e8?w=800&h=400&fit=crop');
+
+-- Insert sample tickets
+INSERT INTO ticket (event_id, type, price, total_quantity, available_quantity, status, currency) VALUES
+(1, 'General', 250.00, 100, 100, 'active', 'INR'),
+(1, 'VIP', 500.00, 50, 50, 'active', 'INR'),
+(2, 'General', 99.00, 200, 200, 'active', 'INR'),
+(3, 'General', 499.00, 150, 150, 'active', 'INR'),
+(4, 'General', 199.00, 100, 100, 'active', 'INR'),
+(5, 'General', 350.00, 300, 300, 'active', 'INR');
+
+-- Insert sample bookings
+INSERT INTO booking (user_id, event_id, ticket_id, quantity, unit_price, total_amount, status, created_at) VALUES
+(1, 1, 1, 2, 250.00, 500.00, 'confirmed', NOW()),
+(2, 2, 3, 1, 99.00, 99.00, 'confirmed', NOW()),
+(1, 3, 4, 1, 499.00, 499.00, 'pending', NOW());
+
+-- Insert sample payments
+INSERT INTO payment (booking_id, amount, currency, method, status, transaction_id, paid_at) VALUES
+(1, 500.00, 'INR', 'UPI', 'completed', 'TXN123456789', NOW()),
+(2, 99.00, 'INR', 'Card', 'completed', 'TXN123456790', NOW()),
+(3, 499.00, 'INR', 'UPI', 'pending', 'TXN123456791', NULL);

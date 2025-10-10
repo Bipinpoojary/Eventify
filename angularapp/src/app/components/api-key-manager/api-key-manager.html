@@ -1,0 +1,304 @@
+<div class="api-key-manager">
+  <div class="header">
+    <h2>API Key Management</h2>
+    <p>Configure API keys to enable real-time event data from external sources</p>
+  </div>
+
+  <div class="real-time-toggle">
+    <div class="toggle-container">
+      <label class="toggle-label">
+        <input 
+          type="checkbox" 
+          [(ngModel)]="isRealTimeEnabled"
+          (change)="toggleRealTimeUpdates()"
+          class="toggle-input"
+        >
+        <span class="toggle-slider"></span>
+        <span class="toggle-text">Enable Real-time Updates</span>
+      </label>
+    </div>
+    <div class="status-indicator" [class.connected]="isRealTimeEnabled">
+      <span class="status-dot"></span>
+      <span class="status-text">{{ isRealTimeEnabled ? 'Connected' : 'Disconnected' }}</span>
+    </div>
+  </div>
+
+  <form [formGroup]="apiKeyForm" class="api-form">
+    <div class="form-section">
+      <h3>Event APIs</h3>
+      
+      <!-- Eventbrite -->
+      <div class="form-group">
+        <label class="form-label">
+          Eventbrite API Key
+          <span class="required">*</span>
+          <button type="button" class="help-btn" (click)="openApiKeyGuide('eventbrite')" title="Get API Key">
+            <i class="help-icon">?</i>
+          </button>
+        </label>
+        <div class="input-group">
+          <input 
+            type="password" 
+            formControlName="eventbriteApiKey" 
+            class="form-input"
+            placeholder="Enter Eventbrite API Key"
+          >
+          <div class="status-group">
+            <span 
+              class="status-badge" 
+              [style.color]="getStatusColor(getApiKeyStatus('eventbrite'))"
+            >
+              {{ getStatusIcon(getApiKeyStatus('eventbrite')) }} {{ getStatusText(getApiKeyStatus('eventbrite')) }}
+            </span>
+            <button 
+              type="button" 
+              class="test-btn" 
+              (click)="testApiKey('eventbrite')"
+              [disabled]="testResults['eventbrite'] === 'testing'"
+            >
+              {{ testResults['eventbrite'] === 'testing' ? 'Testing...' : 'Test' }}
+            </button>
+          </div>
+        </div>
+        <div class="test-result" *ngIf="testResults['eventbrite']">
+          <span 
+            class="result-text"
+            [style.color]="getTestResultColor('eventbrite')"
+          >
+            {{ getTestResultIcon('eventbrite') }} {{ getTestResultText('eventbrite') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Eventbrite Client ID -->
+      <div class="form-group">
+        <label class="form-label">
+          Eventbrite Client ID
+          <span class="required">*</span>
+        </label>
+        <input 
+          type="text" 
+          formControlName="eventbriteClientId" 
+          class="form-input"
+          placeholder="Enter Eventbrite Client ID"
+        >
+      </div>
+
+      <!-- Ticketmaster -->
+      <div class="form-group">
+        <label class="form-label">
+          Ticketmaster API Key
+          <span class="required">*</span>
+          <button type="button" class="help-btn" (click)="openApiKeyGuide('ticketmaster')" title="Get API Key">
+            <i class="help-icon">?</i>
+          </button>
+        </label>
+        <div class="input-group">
+          <input 
+            type="password" 
+            formControlName="ticketmasterApiKey" 
+            class="form-input"
+            placeholder="Enter Ticketmaster API Key"
+          >
+          <div class="status-group">
+            <span 
+              class="status-badge" 
+              [style.color]="getStatusColor(getApiKeyStatus('ticketmaster'))"
+            >
+              {{ getStatusIcon(getApiKeyStatus('ticketmaster')) }} {{ getStatusText(getApiKeyStatus('ticketmaster')) }}
+            </span>
+            <button 
+              type="button" 
+              class="test-btn" 
+              (click)="testApiKey('ticketmaster')"
+              [disabled]="testResults['ticketmaster'] === 'testing'"
+            >
+              {{ testResults['ticketmaster'] === 'testing' ? 'Testing...' : 'Test' }}
+            </button>
+          </div>
+        </div>
+        <div class="test-result" *ngIf="testResults['ticketmaster']">
+          <span 
+            class="result-text"
+            [style.color]="getTestResultColor('ticketmaster')"
+          >
+            {{ getTestResultIcon('ticketmaster') }} {{ getTestResultText('ticketmaster') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- SeatGeek -->
+      <div class="form-group">
+        <label class="form-label">
+          SeatGeek API Key
+          <span class="required">*</span>
+          <button type="button" class="help-btn" (click)="openApiKeyGuide('seatgeek')" title="Get API Key">
+            <i class="help-icon">?</i>
+          </button>
+        </label>
+        <div class="input-group">
+          <input 
+            type="password" 
+            formControlName="seatgeekApiKey" 
+            class="form-input"
+            placeholder="Enter SeatGeek API Key"
+          >
+          <div class="status-group">
+            <span 
+              class="status-badge" 
+              [style.color]="getStatusColor(getApiKeyStatus('seatgeek'))"
+            >
+              {{ getStatusIcon(getApiKeyStatus('seatgeek')) }} {{ getStatusText(getApiKeyStatus('seatgeek')) }}
+            </span>
+            <button 
+              type="button" 
+              class="test-btn" 
+              (click)="testApiKey('seatgeek')"
+              [disabled]="testResults['seatgeek'] === 'testing'"
+            >
+              {{ testResults['seatgeek'] === 'testing' ? 'Testing...' : 'Test' }}
+            </button>
+          </div>
+        </div>
+        <div class="test-result" *ngIf="testResults['seatgeek']">
+          <span 
+            class="result-text"
+            [style.color]="getTestResultColor('seatgeek')"
+          >
+            {{ getTestResultIcon('seatgeek') }} {{ getTestResultText('seatgeek') }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Supporting APIs</h3>
+      
+      <!-- Weather API -->
+      <div class="form-group">
+        <label class="form-label">
+          OpenWeather API Key
+          <span class="required">*</span>
+          <button type="button" class="help-btn" (click)="openApiKeyGuide('weather')" title="Get API Key">
+            <i class="help-icon">?</i>
+          </button>
+        </label>
+        <div class="input-group">
+          <input 
+            type="password" 
+            formControlName="weatherApiKey" 
+            class="form-input"
+            placeholder="Enter OpenWeather API Key"
+          >
+          <div class="status-group">
+            <span 
+              class="status-badge" 
+              [style.color]="getStatusColor(getApiKeyStatus('weather'))"
+            >
+              {{ getStatusIcon(getApiKeyStatus('weather')) }} {{ getStatusText(getApiKeyStatus('weather')) }}
+            </span>
+            <button 
+              type="button" 
+              class="test-btn" 
+              (click)="testApiKey('weather')"
+              [disabled]="testResults['weather'] === 'testing'"
+            >
+              {{ testResults['weather'] === 'testing' ? 'Testing...' : 'Test' }}
+            </button>
+          </div>
+        </div>
+        <div class="test-result" *ngIf="testResults['weather']">
+          <span 
+            class="result-text"
+            [style.color]="getTestResultColor('weather')"
+          >
+            {{ getTestResultIcon('weather') }} {{ getTestResultText('weather') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Google Maps API -->
+      <div class="form-group">
+        <label class="form-label">
+          Google Maps API Key
+          <span class="required">*</span>
+          <button type="button" class="help-btn" (click)="openApiKeyGuide('maps')" title="Get API Key">
+            <i class="help-icon">?</i>
+          </button>
+        </label>
+        <div class="input-group">
+          <input 
+            type="password" 
+            formControlName="mapsApiKey" 
+            class="form-input"
+            placeholder="Enter Google Maps API Key"
+          >
+          <div class="status-group">
+            <span 
+              class="status-badge" 
+              [style.color]="getStatusColor(getApiKeyStatus('maps'))"
+            >
+              {{ getStatusIcon(getApiKeyStatus('maps')) }} {{ getStatusText(getApiKeyStatus('maps')) }}
+            </span>
+            <button 
+              type="button" 
+              class="test-btn" 
+              (click)="testApiKey('maps')"
+              [disabled]="testResults['maps'] === 'testing'"
+            >
+              {{ testResults['maps'] === 'testing' ? 'Testing...' : 'Test' }}
+            </button>
+          </div>
+        </div>
+        <div class="test-result" *ngIf="testResults['maps']">
+          <span 
+            class="result-text"
+            [style.color]="getTestResultColor('maps')"
+          >
+            {{ getTestResultIcon('maps') }} {{ getTestResultText('maps') }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="testAllApis()">
+        Test All APIs
+      </button>
+      <button type="button" class="btn btn-primary" (click)="saveApiKeys()" [disabled]="!apiKeyForm.valid">
+        Save API Keys
+      </button>
+    </div>
+  </form>
+
+  <div class="info-section">
+    <h4>How to Get API Keys</h4>
+    <div class="info-grid">
+      <div class="info-card">
+        <h5>Eventbrite</h5>
+        <p>Sign up for Eventbrite API access and get your API key and client ID from the developer portal.</p>
+        <a href="https://www.eventbrite.com/platform/api-keys/" target="_blank" class="info-link">Get API Key →</a>
+      </div>
+      <div class="info-card">
+        <h5>Ticketmaster</h5>
+        <p>Register for Ticketmaster Developer Network and obtain your API key for event data access.</p>
+        <a href="https://developer.ticketmaster.com/products-and-docs/apis/getting-started/" target="_blank" class="info-link">Get API Key →</a>
+      </div>
+      <div class="info-card">
+        <h5>SeatGeek</h5>
+        <p>Create a SeatGeek developer account and get your client ID for event and venue data.</p>
+        <a href="https://platform.seatgeek.com/" target="_blank" class="info-link">Get API Key →</a>
+      </div>
+      <div class="info-card">
+        <h5>OpenWeather</h5>
+        <p>Sign up for OpenWeatherMap API to get weather data for event locations.</p>
+        <a href="https://openweathermap.org/api" target="_blank" class="info-link">Get API Key →</a>
+      </div>
+      <div class="info-card">
+        <h5>Google Maps</h5>
+        <p>Enable Google Maps JavaScript API and get your API key for location services.</p>
+        <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" class="info-link">Get API Key →</a>
+      </div>
+    </div>
+  </div>
+</div>

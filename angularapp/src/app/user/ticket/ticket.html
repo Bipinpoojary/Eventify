@@ -1,1 +1,284 @@
-<p>ticket works!</p>
+<div class="ticket-container">
+  <!-- Header Section -->
+  <div class="ticket-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <span class="title-icon">🎫</span>
+        My Tickets
+      </h1>
+      <p class="page-subtitle">Manage your event tickets and bookings</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="loadTickets()">
+        <span class="btn-icon">🔄</span>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters and Search Section -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <!-- Search Bar -->
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Search tickets, events, or venues..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+          >
+        </div>
+      </div>
+
+      <!-- Filter Dropdown -->
+      <div class="filter-container">
+        <select 
+          class="filter-select" 
+          [(ngModel)]="selectedFilter"
+          (change)="onFilterChange()"
+        >
+          <option *ngFor="let option of filterOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Sort Dropdown -->
+      <div class="sort-container">
+        <select 
+          class="sort-select" 
+          [(ngModel)]="sortBy"
+          (change)="onSortChange()"
+        >
+          <option *ngFor="let option of sortOptions" [value]="option.value">
+            Sort by {{ option.label }}
+          </option>
+        </select>
+        <button 
+          class="sort-order-btn" 
+          (click)="toggleSortOrder()"
+          [title]="sortOrder === 'asc' ? 'Sort Ascending' : 'Sort Descending'"
+        >
+          {{ sortOrder === 'asc' ? '↑' : '↓' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading your tickets...</p>
+  </div>
+
+  <!-- Tickets List -->
+  <div *ngIf="!loading" class="tickets-section">
+    <!-- No Tickets State -->
+    <div *ngIf="filteredTickets.length === 0" class="no-tickets">
+      <div class="no-tickets-icon">🎫</div>
+      <h3>No tickets found</h3>
+      <p *ngIf="searchTerm || selectedFilter !== 'all'">
+        Try adjusting your search or filter criteria
+      </p>
+      <p *ngIf="!searchTerm && selectedFilter === 'all'">
+        You haven't purchased any tickets yet
+      </p>
+      <button class="btn btn-primary" (click)="router.navigate(['/user'])">
+        Browse Events
+      </button>
+    </div>
+
+    <!-- Tickets Grid -->
+    <div *ngIf="filteredTickets.length > 0" class="tickets-grid">
+      <div 
+        *ngFor="let ticket of filteredTickets" 
+        class="ticket-card"
+        [class.upcoming]="isTicketUpcoming(ticket)"
+        [class.past]="isTicketPast(ticket)"
+      >
+        <!-- Ticket Header -->
+        <div class="ticket-header">
+          <div class="ticket-status">
+            <span class="status-icon">{{ getStatusIcon(ticket.status || 'unknown') }}</span>
+            <span class="status-text" [class]="getStatusClass(ticket.status || 'unknown')">
+              {{ (ticket.status || 'unknown') | titlecase }}
+            </span>
+          </div>
+          <div class="ticket-code">
+            #{{ ticket.id || 'N/A' }}
+          </div>
+        </div>
+
+        <!-- Event Image -->
+        <div class="event-image">
+          <img [src]="ticket.event?.bannerUrl || 'https://via.placeholder.com/400x200'" [alt]="ticket.event?.title || 'Event'">
+          <div class="event-overlay">
+            <span class="tier-badge" style="background-color: #6c757d;">
+              {{ ticket.type || 'General' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Event Details -->
+        <div class="event-details">
+          <h3 class="event-title" (click)="viewEventDetails(ticket.event?.id || 0)">
+            {{ ticket.event?.title || 'Event' }}
+          </h3>
+          <div class="event-info">
+            <div class="info-item">
+              <span class="info-icon">📅</span>
+              <span class="info-text">{{ formatTicketDate(ticket) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">📍</span>
+              <span class="info-text">{{ ticket.event?.venue?.name || 'Venue' }}, {{ ticket.event?.venue?.city || 'City' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">💺</span>
+              <span class="info-text">General Admission</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ticket Benefits -->
+        <div class="ticket-benefits">
+          <h4 class="benefits-title">Benefits</h4>
+          <ul class="benefits-list">
+            <li class="benefit-item">
+              <span class="benefit-icon">✓</span>
+              Access to event
+            </li>
+            <li class="benefit-item">
+              <span class="benefit-icon">✓</span>
+              Digital ticket
+            </li>
+          </ul>
+        </div>
+
+        <!-- Ticket Restrictions -->
+        <div class="ticket-restrictions">
+          <h4 class="restrictions-title">Restrictions</h4>
+          <ul class="restrictions-list">
+            <li class="restriction-item">
+              <span class="restriction-icon">⚠️</span>
+              Non-transferable
+            </li>
+            <li class="restriction-item">
+              <span class="restriction-icon">⚠️</span>
+              Valid for date of event only
+            </li>
+          </ul>
+        </div>
+
+        <!-- Price Information -->
+        <div class="price-section">
+          <div class="price-details">
+            <div class="price-item">
+              <span class="price-label">Ticket Price:</span>
+              <span class="price-value">{{ formatCurrency(ticket.price || 0) }}</span>
+            </div>
+            <div class="price-item">
+              <span class="price-label">Service Fee:</span>
+              <span class="price-value">{{ formatCurrency(50) }}</span>
+            </div>
+            <div class="price-item">
+              <span class="price-label">Tax:</span>
+              <span class="price-value">{{ formatCurrency(25) }}</span>
+            </div>
+            <div class="price-item total">
+              <span class="price-label">Total:</span>
+              <span class="price-value">{{ formatCurrency((ticket.price || 0) + 75) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Fields -->
+        <div class="custom-fields">
+          <h4 class="fields-title">Additional Information</h4>
+          <div class="fields-list">
+            <div class="field-item">
+              <span class="field-label">Event Type:</span>
+              <span class="field-value">{{ ticket.event?.category || 'General' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="ticket-actions">
+          <button 
+            class="btn btn-secondary btn-sm" 
+            (click)="downloadTicket(ticket)"
+            title="Download Ticket"
+          >
+            <span class="btn-icon">📥</span>
+            Download
+          </button>
+          
+          <button 
+            class="btn btn-secondary btn-sm" 
+            (click)="shareTicket(ticket)"
+            title="Share Ticket"
+          >
+            <span class="btn-icon">📤</span>
+            Share
+          </button>
+          
+          <button 
+            *ngIf="canTransfer(ticket)"
+            class="btn btn-outline btn-sm" 
+            (click)="transferTicket(ticket)"
+            title="Transfer Ticket"
+          >
+            <span class="btn-icon">🔄</span>
+            Transfer
+          </button>
+          
+          <button 
+            *ngIf="canRefund(ticket)"
+            class="btn btn-outline btn-sm" 
+            (click)="requestRefund(ticket)"
+            title="Request Refund"
+          >
+            <span class="btn-icon">💰</span>
+            Refund
+          </button>
+        </div>
+
+        <!-- Purchase Info -->
+        <div class="purchase-info">
+          <div class="purchase-date">
+            <span class="info-label">Purchased:</span>
+            <span class="info-value">{{ formatTicketCreatedAt(ticket) }}</span>
+          </div>
+          <div class="delivery-method">
+            <span class="info-label">Delivery:</span>
+            <span class="info-value">Email</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div *ngIf="!loading && filteredTickets.length > 0" class="summary-stats">
+    <div class="stat-item">
+      <span class="stat-number">{{ filteredTickets.length }}</span>
+      <span class="stat-label">Total Tickets</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ getUpcomingTicketsCount() }}</span>
+      <span class="stat-label">Upcoming</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ getPastTicketsCount() }}</span>
+      <span class="stat-label">Past Events</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ getTotalSpent() }}</span>
+      <span class="stat-label">Total Spent</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,313 @@
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(8px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+/* Location Modal */
+.location-modal {
+  background: rgba(67, 56, 202, 0.9);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(67, 56, 202, 0.3), 0 0 0 1px rgba(129, 140, 248, 0.1);
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: visible;
+  position: relative;
+}
+
+/* Search Bar */
+.modal-search {
+  position: relative;
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid rgba(129, 140, 248, 0.3);
+}
+
+.search-icon {
+  position: absolute;
+  left: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.9);
+  z-index: 10;
+}
+
+.search-input {
+  width: 100%;
+  padding: 16px 20px 16px 50px;
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  border-radius: 12px;
+  font-size: 16px;
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #6366f1;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Detect Location */
+.detect-location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #ef4444;
+  font-weight: 500;
+}
+
+.detect-location:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.detect-icon {
+  font-size: 18px;
+}
+
+.detect-text {
+  font-size: 16px;
+}
+
+/* Popular Cities */
+.popular-cities {
+  padding: 24px;
+  border-bottom: 1px solid rgba(129, 140, 248, 0.3);
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+  margin: 0 0 20px 0;
+}
+
+.cities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 8px;
+  max-width: 100%;
+}
+
+    .city-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      min-height: 45px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      word-wrap: break-word;
+    }
+
+.city-item:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+    .city-icon {
+      display: none;
+    }
+
+.city-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: white;
+  margin: 0;
+  line-height: 1.2;
+  text-align: center;
+  word-break: break-word;
+}
+
+/* Other Cities */
+.other-cities {
+  padding: 24px;
+}
+
+.other-cities .section-title {
+  margin-bottom: 16px;
+}
+
+.cities-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 6px;
+  max-height: none;
+  overflow: visible;
+  max-width: 100%;
+}
+
+    .other-cities .city-item {
+      flex-direction: column;
+      padding: 6px 4px;
+      border-radius: 6px;
+      text-align: center;
+      gap: 3px;
+      min-height: 35px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      word-wrap: break-word;
+    }
+
+    .other-cities .city-icon {
+      display: none;
+    }
+
+.other-cities .city-name {
+  font-size: 10px;
+  font-weight: 400;
+  color: white;
+  line-height: 1.2;
+  text-align: center;
+  word-break: break-word;
+}
+
+/* Hide Cities */
+.hide-cities {
+  padding: 16px 24px;
+  text-align: center;
+  color: #ef4444;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-top: 1px solid rgba(129, 140, 248, 0.3);
+}
+
+.hide-cities:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+/* Loading States */
+.loading-cities {
+  text-align: center;
+  padding: 40px 20px;
+  color: white;
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(129, 140, 248, 0.3);
+  border-top: 3px solid #6366f1;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .location-modal {
+    max-width: 95vw;
+    max-height: 95vh;
+  }
+
+  .cities-grid {
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+    gap: 6px;
+  }
+
+  .cities-list {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 4px;
+  }
+
+  .modal-search,
+  .popular-cities,
+  .other-cities {
+    padding: 16px;
+  }
+
+  .search-input {
+    padding: 14px 18px 14px 45px;
+    font-size: 14px;
+  }
+
+  .search-icon {
+    left: 35px;
+    font-size: 16px;
+  }
+
+  .city-item {
+    padding: 6px 3px;
+    min-height: 35px;
+  }
+
+  .city-name {
+    font-size: 9px;
+  }
+
+  .other-cities .city-name {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cities-grid {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  }
+
+  .cities-list {
+    grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  }
+
+  .city-item {
+    padding: 5px 2px;
+    min-height: 30px;
+  }
+  
+  .city-icon {
+    display: none;
+  }
+  
+  .city-name {
+    font-size: 8px;
+  }
+
+  .other-cities .city-name {
+    font-size: 7px;
+  }
+}

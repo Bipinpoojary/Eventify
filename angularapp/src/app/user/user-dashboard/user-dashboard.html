@@ -1,1 +1,140 @@
-<p>user-dashboard works!</p>
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <h1>Welcome, {{ currentUser?.name || 'User' }}!</h1>
+      <div class="header-actions">
+        <button class="btn btn-primary" (click)="navigateToBooking()">Book New Event</button>
+        <button class="btn btn-secondary" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading your dashboard...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <div class="error-message">
+      <h3>⚠️ Error</h3>
+      <p>{{ error }}</p>
+      <button class="btn btn-primary" (click)="loadUserData()">Retry</button>
+    </div>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading && !error" class="dashboard-content">
+    
+    <!-- Quick Stats -->
+    <section class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-content">
+            <h3>{{ userBookings.length }}</h3>
+            <p>Total Bookings</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-content">
+            <h3>{{ getConfirmedBookingsCount() }}</h3>
+            <p>Confirmed</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-content">
+            <h3>{{ getPendingBookingsCount() }}</h3>
+            <p>Pending</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <h3>₹{{ getTotalSpent() }}</h3>
+            <p>Total Spent</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Bookings -->
+    <section class="bookings-section">
+      <div class="section-header">
+        <h2>Recent Bookings</h2>
+        <button class="btn btn-outline" (click)="navigateToBooking()">View All</button>
+      </div>
+      
+      <div *ngIf="userBookings.length === 0" class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No bookings yet</h3>
+        <p>Start exploring events and make your first booking!</p>
+        <button class="btn btn-primary" (click)="navigateToBooking()">Browse Events</button>
+      </div>
+
+      <div *ngIf="userBookings.length > 0" class="bookings-grid">
+        <div *ngFor="let booking of userBookings.slice(0, 6)" class="booking-card">
+          <div class="booking-header">
+            <h4>{{ booking.event?.title || 'Unknown Event' }}</h4>
+            <span class="booking-status" [class]="getBookingStatusClass(booking.status)">
+              {{ booking.status || 'Unknown' }}
+            </span>
+          </div>
+          <div class="booking-details">
+            <p><strong>Venue:</strong> {{ booking.event?.venue?.name || 'TBD' }}</p>
+            <p><strong>Date:</strong> {{ formatDate(booking.event?.startTime) }}</p>
+            <p><strong>Quantity:</strong> {{ booking.quantity }}</p>
+            <p><strong>Total:</strong> ₹{{ booking.totalAmount || 0 }}</p>
+          </div>
+          <div class="booking-actions">
+            <button class="btn btn-sm btn-outline" (click)="navigateToEvent(booking.event?.id || 0)">
+              View Event
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upcoming Events -->
+    <section class="events-section">
+      <div class="section-header">
+        <h2>Upcoming Events</h2>
+        <button class="btn btn-outline" (click)="navigateToEvents()">View All</button>
+      </div>
+      
+      <div *ngIf="upcomingEvents.length === 0" class="empty-state">
+        <div class="empty-icon">🎉</div>
+        <h3>No upcoming events</h3>
+        <p>Check back later for new events!</p>
+      </div>
+
+      <div *ngIf="upcomingEvents.length > 0" class="events-grid">
+        <div *ngFor="let event of upcomingEvents" class="event-card">
+          <div class="event-image">
+            <img [src]="event.bannerUrl || 'https://images.unsplash.com/photo-1571266028243-e68f8570c1e8?w=300&h=200&fit=crop'" 
+                 [alt]="event.title" 
+                 (error)="$event.target.src='https://images.unsplash.com/photo-1571266028243-e68f8570c1e8?w=300&h=200&fit=crop'">
+          </div>
+          <div class="event-content">
+            <h4>{{ event.title }}</h4>
+            <p class="event-venue">{{ event.venue?.name || 'TBD' }}</p>
+            <p class="event-date">{{ formatDate(event.startTime) }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Recommendations -->
+    <app-event-recommendations [userId]="currentUser?.id"></app-event-recommendations>
+
+    <!-- Group Booking -->
+    <app-group-booking [eventId]="1" eventTitle="Sample Event"></app-group-booking>
+
+    <!-- Event Calendar -->
+    <app-event-calendar [userId]="currentUser?.id"></app-event-calendar>
+  </div>
+</div>

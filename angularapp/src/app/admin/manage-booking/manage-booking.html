@@ -1,1 +1,88 @@
-<p>manage-booking works!</p>
+<div class="manage-bookings">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <div class="logo" (click)="navigateToHome()">
+        <span class="logo-icon">🎫</span>
+        <span class="logo-text">Event<span class="accent">Ify</span></span>
+      </div>
+      <h1 class="page-title">Manage Bookings</h1>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <section class="filters-section">
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>Search Bookings</label>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="onSearchChange()"
+          placeholder="Search by booking ID, event, or customer..."
+          class="search-input"
+        >
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select [(ngModel)]="selectedStatus" (change)="onStatusChange()" class="filter-select">
+          <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bookings Table -->
+  <section class="bookings-section">
+    <div class="bookings-table">
+      <div class="table-header">
+        <div class="col-id">Booking ID</div>
+        <div class="col-event">Event</div>
+        <div class="col-customer">Customer</div>
+        <div class="col-amount">Amount</div>
+        <div class="col-status">Status</div>
+        <div class="col-date">Event Date</div>
+        <div class="col-actions">Actions</div>
+      </div>
+      
+      <div class="table-body">
+        <div class="table-row" *ngFor="let booking of filteredBookings">
+          <div class="col-id">{{ booking.id }}</div>
+          <div class="col-event">{{ booking.eventName }}</div>
+          <div class="col-customer">
+            <div class="customer-info">
+              <div class="customer-name">{{ booking.customerName }}</div>
+              <div class="customer-email">{{ booking.customerEmail }}</div>
+            </div>
+          </div>
+          <div class="col-amount">{{ formatCurrency(booking.amount) }}</div>
+          <div class="col-status">
+            <span class="status-badge" [class]="getStatusClass(booking.status)">
+              {{ booking.status }}
+            </span>
+          </div>
+          <div class="col-date">{{ booking.date }}</div>
+          <div class="col-actions">
+            <div class="action-buttons">
+              <button class="btn-confirm" (click)="updateBookingStatus(booking.id, 'Confirmed')" 
+                      [disabled]="booking.status === 'Confirmed'">
+                ✓ Confirm
+              </button>
+              <button class="btn-cancel" (click)="updateBookingStatus(booking.id, 'Cancelled')"
+                      [disabled]="booking.status === 'Cancelled'">
+                ✗ Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredBookings.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>No bookings found</h3>
+      <p>Try adjusting your search criteria.</p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,347 @@
+<div class="payment-integration-container">
+  <!-- Payment Method Selection -->
+  <div class="payment-step" *ngIf="paymentStep === 1">
+    <div class="payment-header">
+      <h3>Choose Payment Method</h3>
+      <div class="amount-display">
+        <span class="currency">{{ currency }}</span>
+        <span class="amount">{{ formatPrice(amount) }}</span>
+      </div>
+    </div>
+
+    <div class="payment-methods">
+      <div 
+        class="payment-method-card" 
+        *ngFor="let method of paymentMethods"
+        [class.selected]="selectedPaymentMethod === method.type"
+        (click)="selectPaymentMethod(method.type)"
+      >
+        <div class="method-icon">{{ getPaymentMethodIcon(method.type) }}</div>
+        <div class="method-info">
+          <div class="method-name">{{ method.provider || method.type | titlecase }}</div>
+          <div class="method-description" *ngIf="method.brand">{{ method.brand }}</div>
+        </div>
+        <div class="method-radio">
+          <input 
+            type="radio" 
+            [name]="'payment-method'"
+            [value]="method.type"
+            [(ngModel)]="selectedPaymentMethod"
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="error-message" *ngIf="errors['paymentMethod']">
+      {{ errors['paymentMethod'] }}
+    </div>
+
+    <div class="payment-actions">
+      <button class="btn-cancel" (click)="cancelPayment()">Cancel</button>
+      <button class="btn-continue" (click)="proceedToPayment()">Continue</button>
+    </div>
+  </div>
+
+  <!-- Payment Details Form -->
+  <div class="payment-step" *ngIf="paymentStep === 2">
+    <div class="payment-header">
+      <h3>Payment Details</h3>
+      <button class="btn-back" (click)="goBack()">← Back</button>
+    </div>
+
+    <!-- Card Payment Form -->
+    <div class="payment-form" *ngIf="selectedPaymentMethod === 'card'">
+      <div class="form-group">
+        <label for="cardNumber">Card Number</label>
+        <input 
+          type="text" 
+          id="cardNumber"
+          placeholder="1234 5678 9012 3456"
+          [(ngModel)]="cardNumber"
+          (input)="onCardNumberInput($event)"
+          maxlength="19"
+          class="form-control"
+          [class.error]="errors['cardNumber']"
+        >
+        <div class="error-message" *ngIf="errors['cardNumber']">
+          {{ errors['cardNumber'] }}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cardExpiry">Expiry Date</label>
+          <input 
+            type="text" 
+            id="cardExpiry"
+            placeholder="MM/YY"
+            [(ngModel)]="cardExpiry"
+            (input)="onExpiryInput($event)"
+            maxlength="5"
+            class="form-control"
+            [class.error]="errors['cardExpiry']"
+          >
+          <div class="error-message" *ngIf="errors['cardExpiry']">
+            {{ errors['cardExpiry'] }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cardCvv">CVV</label>
+          <input 
+            type="text" 
+            id="cardCvv"
+            placeholder="123"
+            [(ngModel)]="cardCvv"
+            (input)="onCvvInput($event)"
+            maxlength="4"
+            class="form-control"
+            [class.error]="errors['cardCvv']"
+          >
+          <div class="error-message" *ngIf="errors['cardCvv']">
+            {{ errors['cardCvv'] }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="cardName">Cardholder Name</label>
+        <input 
+          type="text" 
+          id="cardName"
+          placeholder="John Doe"
+          [(ngModel)]="cardName"
+          class="form-control"
+          [class.error]="errors['cardName']"
+        >
+        <div class="error-message" *ngIf="errors['cardName']">
+          {{ errors['cardName'] }}
+        </div>
+      </div>
+    </div>
+
+    <!-- UPI Payment Form -->
+    <div class="payment-form" *ngIf="selectedPaymentMethod === 'upi'">
+      <div class="form-group">
+        <label for="upiId">UPI ID</label>
+        <input 
+          type="text" 
+          id="upiId"
+          placeholder="yourname@paytm"
+          [(ngModel)]="upiId"
+          class="form-control"
+          [class.error]="errors['upiId']"
+        >
+        <div class="error-message" *ngIf="errors['upiId']">
+          {{ errors['upiId'] }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing Address Form -->
+    <div class="billing-form" *ngIf="showBillingForm">
+      <h4>Billing Address</h4>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First Name</label>
+          <input 
+            type="text" 
+            id="firstName"
+            [(ngModel)]="billingAddress.firstName"
+            class="form-control"
+            [class.error]="errors['firstName']"
+          >
+          <div class="error-message" *ngIf="errors['firstName']">
+            {{ errors['firstName'] }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last Name</label>
+          <input 
+            type="text" 
+            id="lastName"
+            [(ngModel)]="billingAddress.lastName"
+            class="form-control"
+            [class.error]="errors['lastName']"
+          >
+          <div class="error-message" *ngIf="errors['lastName']">
+            {{ errors['lastName'] }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input 
+          type="email" 
+          id="email"
+          [(ngModel)]="billingAddress.email"
+          class="form-control"
+          [class.error]="errors['email']"
+        >
+        <div class="error-message" *ngIf="errors['email']">
+          {{ errors['email'] }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone (Optional)</label>
+        <input 
+          type="tel" 
+          id="phone"
+          [(ngModel)]="billingAddress.phone"
+          class="form-control"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="addressLine1">Address Line 1</label>
+        <input 
+          type="text" 
+          id="addressLine1"
+          [(ngModel)]="billingAddress.addressLine1"
+          class="form-control"
+          [class.error]="errors['addressLine1']"
+        >
+        <div class="error-message" *ngIf="errors['addressLine1']">
+          {{ errors['addressLine1'] }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="addressLine2">Address Line 2 (Optional)</label>
+        <input 
+          type="text" 
+          id="addressLine2"
+          [(ngModel)]="billingAddress.addressLine2"
+          class="form-control"
+        >
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="city">City</label>
+          <input 
+            type="text" 
+            id="city"
+            [(ngModel)]="billingAddress.city"
+            class="form-control"
+            [class.error]="errors['city']"
+          >
+          <div class="error-message" *ngIf="errors['city']">
+            {{ errors['city'] }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="state">State</label>
+          <input 
+            type="text" 
+            id="state"
+            [(ngModel)]="billingAddress.state"
+            class="form-control"
+            [class.error]="errors['state']"
+          >
+          <div class="error-message" *ngIf="errors['state']">
+            {{ errors['state'] }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pincode">Pincode</label>
+          <input 
+            type="text" 
+            id="pincode"
+            [(ngModel)]="billingAddress.pincode"
+            class="form-control"
+            [class.error]="errors['pincode']"
+          >
+          <div class="error-message" *ngIf="errors['pincode']">
+            {{ errors['pincode'] }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="country">Country</label>
+          <input 
+            type="text" 
+            id="country"
+            [(ngModel)]="billingAddress.country"
+            class="form-control"
+            readonly
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Price Breakdown -->
+    <div class="price-breakdown">
+      <div class="price-item">
+        <span>Event Price</span>
+        <span>{{ formatPrice(amount) }}</span>
+      </div>
+      <div class="price-item">
+        <span>Service Fee</span>
+        <span>{{ formatPrice(getServiceFee()) }}</span>
+      </div>
+      <div class="price-item">
+        <span>Tax (18%)</span>
+        <span>{{ formatPrice(getTaxAmount()) }}</span>
+      </div>
+      <div class="price-item total">
+        <span>Total Amount</span>
+        <span>{{ formatPrice(getTotalAmount()) }}</span>
+      </div>
+    </div>
+
+    <div class="payment-actions">
+      <button class="btn-cancel" (click)="goBack()">Back</button>
+      <button class="btn-pay" (click)="processPayment()">Pay {{ formatPrice(getTotalAmount()) }}</button>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div class="payment-step processing" *ngIf="paymentStep === 3">
+    <div class="processing-content">
+      <div class="spinner"></div>
+      <h3>Processing Payment...</h3>
+      <p>Please don't close this window while we process your payment.</p>
+    </div>
+  </div>
+
+  <!-- Success/Error State -->
+  <div class="payment-step result" *ngIf="paymentStep === 4">
+    <div class="result-content">
+      <div class="result-icon success" *ngIf="!errors['payment']">✅</div>
+      <div class="result-icon error" *ngIf="errors['payment']">❌</div>
+      
+      <h3 *ngIf="!errors['payment']">Payment Successful!</h3>
+      <h3 *ngIf="errors['payment']">Payment Failed</h3>
+      
+      <p *ngIf="!errors['payment']">Your payment has been processed successfully.</p>
+      <p *ngIf="errors['payment']">{{ errors['payment'] }}</p>
+      
+      <div class="result-actions">
+        <button class="btn-primary" *ngIf="!errors['payment']" (click)="paymentSuccess.emit()">
+          Continue
+        </button>
+        <button class="btn-secondary" *ngIf="errors['payment']" (click)="goBack()">
+          Try Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Notice -->
+  <div class="security-notice">
+    <div class="security-icon">🔒</div>
+    <div class="security-text">
+      <strong>Secure Payment:</strong> Your payment information is encrypted and secure.
+      We use industry-standard SSL encryption to protect your data.
+    </div>
+  </div>
+</div>

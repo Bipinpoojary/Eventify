@@ -1,0 +1,418 @@
+.payment-integration-container {
+  max-width: 500px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.payment-step {
+  padding: 24px;
+}
+
+.payment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.payment-header h3 {
+  margin: 0;
+  color: #333;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.amount-display {
+  text-align: right;
+}
+
+.currency {
+  font-size: 14px;
+  color: #666;
+  margin-right: 4px;
+}
+
+.amount {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
+.btn-back {
+  background: none;
+  border: 1px solid #ddd;
+  color: #666;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-back:hover {
+  background: #f5f5f5;
+  border-color: #ccc;
+}
+
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.payment-method-card {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fff;
+}
+
+.payment-method-card:hover {
+  border-color: #2196f3;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.1);
+}
+
+.payment-method-card.selected {
+  border-color: #2196f3;
+  background: #f3f9ff;
+}
+
+.method-icon {
+  font-size: 24px;
+  margin-right: 16px;
+}
+
+.method-info {
+  flex: 1;
+}
+
+.method-name {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.method-description {
+  font-size: 14px;
+  color: #666;
+}
+
+.method-radio input[type="radio"] {
+  margin: 0;
+}
+
+.payment-form {
+  margin-bottom: 24px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: #333;
+  font-size: 14px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 16px;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #2196f3;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+}
+
+.form-control.error {
+  border-color: #f44336;
+}
+
+.error-message {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.billing-form {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.billing-form h4 {
+  margin: 0 0 16px 0;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.price-breakdown {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.price-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.price-item.total {
+  font-weight: 600;
+  font-size: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.payment-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.btn-cancel, .btn-continue, .btn-pay {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cancel {
+  background: #f5f5f5;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+.btn-cancel:hover {
+  background: #e0e0e0;
+}
+
+.btn-continue, .btn-pay {
+  background: #2196f3;
+  color: white;
+}
+
+.btn-continue:hover, .btn-pay:hover {
+  background: #1976d2;
+}
+
+.processing {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.processing-content h3 {
+  margin: 16px 0 8px 0;
+  color: #333;
+}
+
+.processing-content p {
+  color: #666;
+  margin: 0;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #2196f3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.result {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.result-content h3 {
+  margin: 16px 0 8px 0;
+  color: #333;
+}
+
+.result-content p {
+  color: #666;
+  margin: 0 0 24px 0;
+}
+
+.result-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.result-icon.success {
+  color: #4caf50;
+}
+
+.result-icon.error {
+  color: #f44336;
+}
+
+.result-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-primary, .btn-secondary {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: #4caf50;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #45a049;
+}
+
+.btn-secondary {
+  background: #f5f5f5;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+.btn-secondary:hover {
+  background: #e0e0e0;
+}
+
+.security-notice {
+  display: flex;
+  align-items: center;
+  padding: 16px 24px;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+  font-size: 14px;
+}
+
+.security-icon {
+  font-size: 16px;
+  margin-right: 8px;
+  color: #4caf50;
+}
+
+.security-text {
+  color: #666;
+  line-height: 1.4;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .payment-integration-container {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  
+  .payment-actions {
+    flex-direction: column;
+  }
+  
+  .btn-cancel, .btn-continue, .btn-pay {
+    width: 100%;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .payment-integration-container {
+    background: #1e1e1e;
+    color: #fff;
+  }
+  
+  .payment-header {
+    border-bottom-color: #333;
+  }
+  
+  .payment-header h3 {
+    color: #fff;
+  }
+  
+  .payment-method-card {
+    background: #2d2d2d;
+    border-color: #333;
+  }
+  
+  .payment-method-card:hover {
+    border-color: #2196f3;
+  }
+  
+  .payment-method-card.selected {
+    background: #1a237e;
+  }
+  
+  .form-control {
+    background: #2d2d2d;
+    border-color: #333;
+    color: #fff;
+  }
+  
+  .form-control:focus {
+    border-color: #2196f3;
+  }
+  
+  .billing-form {
+    border-top-color: #333;
+  }
+  
+  .price-breakdown {
+    background: #2d2d2d;
+  }
+  
+  .security-notice {
+    background: #2d2d2d;
+    border-top-color: #333;
+  }
+}

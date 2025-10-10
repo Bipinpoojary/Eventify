@@ -14,7 +14,9 @@ public class TicketService {
 
     public TicketService(TicketRepository repo) { this.repo = repo; }
 
-    public List<Ticket> getAllTickets() { return repo.findAll(); }
+    public List<Ticket> getAllTickets() { 
+        return repo.findAllWithEvent(); 
+    }
 
     public Optional<Ticket> getTicketById(Long id) { return repo.findById(id); }
 

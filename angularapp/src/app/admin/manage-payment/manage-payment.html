@@ -1,1 +1,119 @@
-<p>manage-payment works!</p>
+<div class="manage-payments">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <div class="logo" (click)="navigateToHome()">
+        <span class="logo-icon">🎫</span>
+        <span class="logo-text">Event<span class="accent">Ify</span></span>
+      </div>
+      <h1 class="page-title">Manage Payments</h1>
+    </div>
+    <div class="header-right">
+      <div class="revenue-stats">
+        <div class="stat-item">
+          <span class="stat-label">Total Revenue</span>
+          <span class="stat-value">{{ formatCurrency(getTotalRevenue()) }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Refunds</span>
+          <span class="stat-value">{{ formatCurrency(getTotalRefunds()) }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <section class="filters-section">
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>Search Payments</label>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="onSearchChange()"
+          placeholder="Search by payment ID, booking ID, customer, or event..."
+          class="search-input"
+        >
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select [(ngModel)]="selectedStatus" (change)="onStatusChange()" class="filter-select">
+          <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Payment Method</label>
+        <select [(ngModel)]="selectedMethod" (change)="onMethodChange()" class="filter-select">
+          <option *ngFor="let method of methods" [value]="method">{{ method }}</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payments Table -->
+  <section class="payments-section">
+    <div class="payments-table">
+      <div class="table-header">
+        <div class="col-payment">Payment ID</div>
+        <div class="col-booking">Booking</div>
+        <div class="col-customer">Customer</div>
+        <div class="col-event">Event</div>
+        <div class="col-amount">Amount</div>
+        <div class="col-method">Method</div>
+        <div class="col-status">Status</div>
+        <div class="col-date">Date</div>
+        <div class="col-actions">Actions</div>
+      </div>
+      
+      <div class="table-body">
+        <div class="table-row" *ngFor="let payment of filteredPayments">
+          <div class="col-payment">
+            <div class="payment-id">{{ payment.id }}</div>
+            <div class="transaction-id">{{ payment.transactionId }}</div>
+          </div>
+          <div class="col-booking">{{ payment.bookingId }}</div>
+          <div class="col-customer">{{ payment.customerName }}</div>
+          <div class="col-event">{{ payment.eventName }}</div>
+          <div class="col-amount">
+            <div class="amount-value">{{ formatCurrency(payment.amount) }}</div>
+            <div class="refund-amount" *ngIf="payment.refundAmount > 0">
+              Refund: {{ formatCurrency(payment.refundAmount) }}
+            </div>
+          </div>
+          <div class="col-method">
+            <span class="method-badge" [class]="getMethodClass(payment.method)">
+              {{ payment.method }}
+            </span>
+          </div>
+          <div class="col-status">
+            <span class="status-badge" [class]="getStatusClass(payment.status)">
+              {{ payment.status }}
+            </span>
+          </div>
+          <div class="col-date">{{ payment.date }}</div>
+          <div class="col-actions">
+            <div class="action-buttons">
+              <button class="btn-refund" 
+                      (click)="processRefund(payment.id)" 
+                      [disabled]="payment.status !== 'Completed'">
+                💰 Refund
+              </button>
+              <button class="btn-retry" 
+                      (click)="retryPayment(payment.id)" 
+                      [disabled]="payment.status !== 'Failed'">
+                🔄 Retry
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredPayments.length === 0">
+      <div class="empty-icon">💳</div>
+      <h3>No payments found</h3>
+      <p>Try adjusting your search criteria.</p>
+    </div>
+  </section>
+</div>

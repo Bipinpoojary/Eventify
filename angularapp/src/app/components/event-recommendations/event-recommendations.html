@@ -1,0 +1,56 @@
+<div class="recommendations-container">
+  <div class="recommendations-header">
+    <h3>🎯 Recommended for You</h3>
+    <p>AI-powered suggestions based on your preferences</p>
+    <button class="refresh-btn" (click)="refreshRecommendations()" [disabled]="loading">
+      <i class="refresh-icon">🔄</i>
+      {{ loading ? 'Loading...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Finding perfect events for you...</p>
+  </div>
+
+  <div *ngIf="!loading && recommendations.length === 0" class="empty-state">
+    <div class="empty-icon">🤔</div>
+    <h4>No recommendations yet</h4>
+    <p>Book some events to get personalized recommendations!</p>
+  </div>
+
+  <div *ngIf="!loading && recommendations.length > 0" class="recommendations-grid">
+    <div *ngFor="let rec of recommendations" class="recommendation-card">
+      <div class="card-header">
+        <div class="match-score" [style.background-color]="getScoreColor(rec.score)">
+          {{ rec.matchPercentage }}% Match
+        </div>
+        <div class="event-category">{{ rec.event.category || 'Event' }}</div>
+      </div>
+      
+      <div class="event-image">
+        <img [src]="rec.event.bannerUrl || 'https://images.unsplash.com/photo-1571266028243-e68f8570c1e8?w=300&h=200&fit=crop'" 
+             [alt]="rec.event.title"
+             (error)="$event.target.src='https://images.unsplash.com/photo-1571266028243-e68f8570c1e8?w=300&h=200&fit=crop'">
+      </div>
+      
+      <div class="event-content">
+        <h4 class="event-title">{{ rec.event.title }}</h4>
+        <p class="event-venue">{{ rec.event.venue?.name || 'TBD' }}</p>
+        <p class="event-date">{{ formatEventDate(rec.event.startTime) }}</p>
+        
+        <div class="reasons">
+          <h5>Why we recommend this:</h5>
+          <ul>
+            <li *ngFor="let reason of rec.reasons">{{ reason }}</li>
+          </ul>
+        </div>
+        
+        <div class="card-actions">
+          <button class="btn btn-primary">View Details</button>
+          <button class="btn btn-outline">Quick Book</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,1 +1,179 @@
-<p>manage-user works!</p>
+<div class="manage-users">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <div class="logo" (click)="navigateToHome()">
+        <span class="logo-icon">🎫</span>
+        <span class="logo-text">Event<span class="accent">Ify</span></span>
+      </div>
+      <h1 class="page-title">Manage Users</h1>
+    </div>
+    <div class="header-right">
+      <button class="btn-primary" (click)="addUser()">
+        <span class="btn-icon">+</span>
+        Add User
+      </button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <section class="filters-section">
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>Search Users</label>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="onSearchChange()"
+          placeholder="Search by name, email, or phone..."
+          class="search-input"
+        >
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select [(ngModel)]="selectedStatus" (change)="onStatusChange()" class="filter-select">
+          <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Role</label>
+        <select [(ngModel)]="selectedRole" (change)="onRoleChange()" class="filter-select">
+          <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Users Table -->
+  <section class="users-section">
+    <div class="users-table">
+      <div class="table-header">
+        <div class="col-user">User</div>
+        <div class="col-contact">Contact</div>
+        <div class="col-role">Role</div>
+        <div class="col-status">Status</div>
+        <div class="col-activity">Activity</div>
+        <div class="col-stats">Stats</div>
+        <div class="col-actions">Actions</div>
+      </div>
+      
+      <div class="table-body">
+        <div class="table-row" *ngFor="let user of filteredUsers">
+          <div class="col-user">
+            <div class="user-info">
+              <div class="user-avatar">{{ user.name.charAt(0) }}</div>
+              <div class="user-details">
+                <div class="user-name">{{ user.name }}</div>
+                <div class="user-id">ID: {{ user.id }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-contact">
+            <div class="contact-info">
+              <div class="contact-email">{{ user.email }}</div>
+              <div class="contact-phone">{{ user.phone }}</div>
+            </div>
+          </div>
+          <div class="col-role">
+            <span class="role-badge" [class]="getRoleClass(user.role)">
+              {{ user.role }}
+            </span>
+          </div>
+          <div class="col-status">
+            <span class="status-badge" [class]="getStatusClass(user.status)">
+              {{ user.status }}
+            </span>
+          </div>
+          <div class="col-activity">
+            <div class="activity-info">
+              <div class="join-date">Joined: {{ user.joinDate }}</div>
+              <div class="last-active">Last active: {{ getDaysSinceLastActive(user.lastActive) }} days ago</div>
+            </div>
+          </div>
+          <div class="col-stats">
+            <div class="stats-info">
+              <div class="booking-count">{{ user.totalBookings }} bookings</div>
+              <div class="total-spent">{{ formatCurrency(user.totalSpent) }}</div>
+            </div>
+          </div>
+          <div class="col-actions">
+            <div class="action-buttons">
+              <button class="btn-edit" (click)="updateUserStatus(user.id, 'Active')" 
+                      [disabled]="user.status === 'Active'">
+                ✓ Activate
+              </button>
+              <button class="btn-suspend" (click)="updateUserStatus(user.id, 'Suspended')"
+                      [disabled]="user.status === 'Suspended'">
+                ⏸ Suspend
+              </button>
+              <button class="btn-delete" (click)="deleteUser(user.id)">
+                🗑 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredUsers.length === 0">
+      <div class="empty-icon">👥</div>
+      <h3>No users found</h3>
+      <p>Try adjusting your search criteria.</p>
+    </div>
+  </section>
+
+  <!-- Add User Modal -->
+  <div class="modal-overlay" *ngIf="showAddModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add New User</h2>
+        <button class="close-btn" (click)="closeModal()">×</button>
+      </div>
+      
+      <form class="modal-form" (ngSubmit)="saveUser()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" [(ngModel)]="userForm.name" name="name" required class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" [(ngModel)]="userForm.email" name="email" required class="form-input">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" [(ngModel)]="userForm.phone" name="phone" required class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select [(ngModel)]="userForm.role" name="role" class="form-input">
+              <option value="User">User</option>
+              <option value="Premium">Premium</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Status</label>
+            <select [(ngModel)]="userForm.status" name="status" class="form-input">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn-save">Add User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

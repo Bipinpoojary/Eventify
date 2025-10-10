@@ -11,6 +11,9 @@ import java.util.List;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
+    @Query("SELECT t FROM Ticket t LEFT JOIN FETCH t.event LEFT JOIN FETCH t.event.venue")
+    List<Ticket> findAllWithEvent();
+
     @Query("SELECT t FROM Ticket t WHERE t.event.id = :eventId")
     List<Ticket> findByEvent_Id(@Param("eventId") Long eventId);
 

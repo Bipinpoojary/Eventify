@@ -28,7 +28,7 @@ export class Payment implements OnInit {
 
   // Discounts
   discountCode = '';
-  appliedDiscount = null;
+  appliedDiscount: any = null;
   discounts = [
     {
       title: 'Start with a Discount! 10% OFF',
@@ -56,6 +56,21 @@ export class Payment implements OnInit {
 
   // Terms
   agreeToTerms = true;
+
+  // Payment Modal
+  showPaymentModal = false;
+  paymentProcessing = false;
+  paymentSuccess = false;
+  paymentError = '';
+  selectedPaymentMethod = '';
+
+  // Payment Methods
+  paymentMethods = [
+    { id: 'card', name: 'Credit/Debit Card', icon: '💳' },
+    { id: 'upi', name: 'UPI', icon: '📱' },
+    { id: 'netbanking', name: 'Net Banking', icon: '🏦' },
+    { id: 'wallet', name: 'Wallet', icon: '💰' }
+  ];
 
   constructor(private router: Router) {}
 
@@ -109,12 +124,12 @@ export class Payment implements OnInit {
 
   proceedToPayment(): void {
     if (!this.userDetails.email.trim()) {
-      alert('Please enter your email address');
+      this.showError('Please enter your email address');
       return;
     }
 
     if (!this.agreeToTerms) {
-      alert('Please agree to the Terms & Conditions');
+      this.showError('Please agree to the Terms & Conditions');
       return;
     }
 
@@ -124,11 +139,62 @@ export class Payment implements OnInit {
       orderSummary: this.orderSummary
     });
 
-    // Navigate to actual payment gateway or show success message
-    alert('Payment processing... (This would integrate with a payment gateway)');
+    // Show payment modal
+    this.showPaymentModal = true;
+    this.paymentProcessing = false;
+    this.paymentSuccess = false;
+    this.paymentError = '';
+  }
+
+  selectPaymentMethod(methodId: string): void {
+    this.selectedPaymentMethod = methodId;
+  }
+
+  processPayment(): void {
+    if (!this.selectedPaymentMethod) {
+      this.showError('Please select a payment method');
+      return;
+    }
+
+    this.paymentProcessing = true;
+    this.paymentError = '';
+
+    // Simulate payment processing
+    setTimeout(() => {
+      this.paymentProcessing = false;
+      this.paymentSuccess = true;
+      
+      // After 3 seconds, navigate to success page
+      setTimeout(() => {
+        this.router.navigate(['/user/ticket']);
+      }, 3000);
+    }, 3000);
+  }
+
+  closePaymentModal(): void {
+    this.showPaymentModal = false;
+    this.paymentProcessing = false;
+    this.paymentSuccess = false;
+    this.paymentError = '';
+    this.selectedPaymentMethod = '';
+  }
+
+  showError(message: string): void {
+    this.paymentError = message;
+    setTimeout(() => {
+      this.paymentError = '';
+    }, 5000);
+  }
+
+  generateTransactionId(): string {
+    return 'TXN' + Date.now();
   }
 
   goBack(): void {
     this.router.navigate(['/user/event']);
+  }
+
+  navigateToHome(): void {
+    this.router.navigate(['/user']);
   }
 }

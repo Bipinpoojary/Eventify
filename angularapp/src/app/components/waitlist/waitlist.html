@@ -1,0 +1,124 @@
+<div class="waitlist-container">
+  <div class="waitlist-header">
+    <h3>🎫 Join Waitlist</h3>
+    <p>{{ eventTitle }} is sold out, but you can join the waitlist!</p>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>{{ isOnWaitlist ? 'Leaving waitlist...' : 'Joining waitlist...' }}</p>
+  </div>
+
+  <div *ngIf="!loading && !isOnWaitlist" class="join-waitlist">
+    <div class="waitlist-info">
+      <div class="info-item">
+        <i class="icon">⏰</i>
+        <span>Get notified when tickets become available</span>
+      </div>
+      <div class="info-item">
+        <i class="icon">🚀</i>
+        <span>Priority access to newly released tickets</span>
+      </div>
+      <div class="info-item">
+        <i class="icon">📱</i>
+        <span>Instant notifications via email and SMS</span>
+      </div>
+    </div>
+
+    <form (ngSubmit)="joinWaitlist()" class="waitlist-form">
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <input 
+          type="email" 
+          id="email"
+          [(ngModel)]="userEmail" 
+          name="email"
+          placeholder="your@email.com"
+          required
+          class="form-input"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number (Optional)</label>
+        <input 
+          type="tel" 
+          id="phone"
+          [(ngModel)]="userPhone" 
+          name="phone"
+          placeholder="+91 98765 43210"
+          class="form-input"
+        >
+      </div>
+
+      <button 
+        type="submit" 
+        class="btn btn-primary"
+        [disabled]="!userEmail.trim() || loading"
+      >
+        <i class="btn-icon">🎫</i>
+        Join Waitlist
+      </button>
+    </form>
+
+    <div *ngIf="error" class="error-message">
+      <i class="error-icon">⚠️</i>
+      {{ error }}
+    </div>
+  </div>
+
+  <div *ngIf="!loading && isOnWaitlist" class="waitlist-status">
+    <div class="success-message" *ngIf="success">
+      <i class="success-icon">✅</i>
+      <span>Successfully joined the waitlist!</span>
+    </div>
+
+    <div class="position-info">
+      <div class="position-badge" [style.background-color]="getPositionColor()">
+        {{ waitlistPosition }}
+      </div>
+      <div class="position-details">
+        <h4>{{ getPositionText() }}</h4>
+        <p>Out of {{ totalWaitlist }} people waiting</p>
+      </div>
+    </div>
+
+    <div class="waitlist-stats">
+      <div class="stat-item">
+        <i class="stat-icon">⏱️</i>
+        <div class="stat-content">
+          <span class="stat-label">Estimated Wait</span>
+          <span class="stat-value">{{ getEstimatedWaitTime() }}</span>
+        </div>
+      </div>
+      <div class="stat-item">
+        <i class="stat-icon">📧</i>
+        <div class="stat-content">
+          <span class="stat-label">Notifications</span>
+          <span class="stat-value">Active</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="waitlist-actions">
+      <button class="btn btn-outline" (click)="leaveWaitlist()">
+        <i class="btn-icon">❌</i>
+        Leave Waitlist
+      </button>
+      <button class="btn btn-secondary">
+        <i class="btn-icon">⚙️</i>
+        Manage Notifications
+      </button>
+    </div>
+
+    <div class="waitlist-tips">
+      <h5>💡 Tips to improve your position:</h5>
+      <ul>
+        <li>Enable SMS notifications for faster response</li>
+        <li>Keep your phone nearby for instant alerts</li>
+        <li>Check your email regularly for updates</li>
+        <li>Be ready to book within 15 minutes of notification</li>
+      </ul>
+    </div>
+  </div>
+</div>

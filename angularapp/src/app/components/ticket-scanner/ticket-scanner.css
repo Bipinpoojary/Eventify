@@ -1,0 +1,589 @@
+.ticket-scanner-container {
+  max-width: 800px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.scanner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.scanner-info h2 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.session-info {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.session-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #666;
+}
+
+.session-status.active {
+  color: #4caf50;
+}
+
+.session-duration {
+  font-size: 14px;
+  color: #666;
+  font-family: monospace;
+}
+
+.scanner-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-toggle {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #666;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-toggle:hover {
+  background: #f5f5f5;
+  border-color: #ccc;
+}
+
+.btn-toggle.active {
+  background: #2196f3;
+  color: white;
+  border-color: #2196f3;
+}
+
+.scanner-selection {
+  padding: 20px;
+}
+
+.scanner-selection h3 {
+  margin: 0 0 16px 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.scanner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scanner-item {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fff;
+}
+
+.scanner-item:hover {
+  border-color: #2196f3;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.1);
+}
+
+.scanner-item.selected {
+  border-color: #2196f3;
+  background: #f3f9ff;
+}
+
+.scanner-icon {
+  font-size: 24px;
+  margin-right: 16px;
+}
+
+.scanner-details {
+  flex: 1;
+}
+
+.scanner-name {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.scanner-location {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.scanner-status {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.scanner-radio input[type="radio"] {
+  margin: 0;
+}
+
+.camera-container {
+  position: relative;
+  padding: 20px;
+}
+
+.camera-view {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+
+.scanner-video {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+}
+
+.manual-entry {
+  padding: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.manual-entry h3 {
+  margin: 0 0 16px 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.manual-form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.manual-input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.manual-input:focus {
+  outline: none;
+  border-color: #2196f3;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+}
+
+.btn-scan {
+  padding: 12px 24px;
+  background: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.btn-scan:hover:not(:disabled) {
+  background: #1976d2;
+}
+
+.btn-scan:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.scan-history {
+  padding: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.history-header h3 {
+  margin: 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.btn-export {
+  padding: 8px 16px;
+  background: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.btn-export:hover {
+  background: #45a049;
+}
+
+.history-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+
+.history-item.valid {
+  border-left: 4px solid #4caf50;
+  background: #f8fff8;
+}
+
+.history-item.invalid {
+  border-left: 4px solid #f44336;
+  background: #fff8f8;
+}
+
+.scan-icon {
+  font-size: 20px;
+  margin-right: 12px;
+}
+
+.scan-details {
+  flex: 1;
+}
+
+.scan-ticket {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 2px;
+}
+
+.scan-time {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.scan-location {
+  font-size: 12px;
+  color: #999;
+}
+
+.scan-status {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.scan-stats {
+  padding: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.scan-stats h3 {
+  margin: 0 0 16px 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  text-align: center;
+  padding: 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.stat-card.valid {
+  border-color: #4caf50;
+  background: #f8fff8;
+}
+
+.stat-card.invalid {
+  border-color: #f44336;
+  background: #fff8f8;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scanner-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  padding: 20px;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+}
+
+.btn-start, .btn-stop, .btn-end-session {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-start {
+  background: #4caf50;
+  color: white;
+}
+
+.btn-start:hover:not(:disabled) {
+  background: #45a049;
+}
+
+.btn-start:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-stop {
+  background: #f44336;
+  color: white;
+}
+
+.btn-stop:hover {
+  background: #d32f2f;
+}
+
+.btn-end-session {
+  background: #ff9800;
+  color: white;
+}
+
+.btn-end-session:hover {
+  background: #f57c00;
+}
+
+.error-message {
+  margin: 16px 20px;
+  padding: 12px;
+  background: #ffebee;
+  border: 1px solid #f44336;
+  border-radius: 6px;
+  color: #c62828;
+}
+
+.error-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.error-icon {
+  font-size: 16px;
+}
+
+.error-text {
+  flex: 1;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: #c62828;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recent-scans-preview {
+  padding: 20px;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+}
+
+.recent-scans-preview h4 {
+  margin: 0 0 12px 0;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.preview-item.valid {
+  border-left: 3px solid #4caf50;
+}
+
+.preview-item.invalid {
+  border-left: 3px solid #f44336;
+}
+
+.preview-icon {
+  font-size: 16px;
+}
+
+.preview-time {
+  color: #666;
+  font-family: monospace;
+}
+
+.preview-status {
+  color: #333;
+  font-weight: 500;
+  margin-left: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .ticket-scanner-container {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  .scanner-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .scanner-controls {
+    justify-content: center;
+  }
+  
+  .manual-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .scanner-actions {
+    flex-direction: column;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .ticket-scanner-container {
+    background: #1e1e1e;
+    color: #fff;
+  }
+  
+  .scanner-header {
+    background: #2d2d2d;
+    border-bottom-color: #333;
+  }
+  
+  .scanner-info h2 {
+    color: #fff;
+  }
+  
+  .scanner-item {
+    background: #2d2d2d;
+    border-color: #333;
+  }
+  
+  .scanner-item:hover {
+    border-color: #2196f3;
+  }
+  
+  .scanner-item.selected {
+    background: #1a237e;
+  }
+  
+  .manual-input {
+    background: #2d2d2d;
+    border-color: #333;
+    color: #fff;
+  }
+  
+  .history-item {
+    background: #2d2d2d;
+    border-color: #333;
+  }
+  
+  .stat-card {
+    background: #2d2d2d;
+    border-color: #333;
+  }
+  
+  .scanner-actions {
+    background: #2d2d2d;
+    border-top-color: #333;
+  }
+  
+  .recent-scans-preview {
+    background: #2d2d2d;
+    border-top-color: #333;
+  }
+  
+  .preview-item {
+    background: #1e1e1e;
+    border-color: #333;
+  }
+}

@@ -1,10 +1,10 @@
 <div class="payment-page">
   <!-- Header -->
   <div class="payment-header">
-    <button class="back-btn" (click)="goBack()">
-      <span class="back-icon">←</span>
-      Back to Event
-    </button>
+    <div class="logo" (click)="navigateToHome()">
+      <span class="logo-icon">🎫</span>
+      <span class="logo-text">Event<span class="accent">Ify</span></span>
+    </div>
     <h1 class="page-title">Ticket Details</h1>
   </div>
 
@@ -168,6 +168,98 @@
     </div>
     <div class="summary-right">
       <span class="people-label">Total People : {{ ticketDetails.quantity }}</span>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-toast" *ngIf="paymentError">
+    <div class="error-content">
+      <span class="error-icon">⚠️</span>
+      <span class="error-message">{{ paymentError }}</span>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="payment-modal-overlay" *ngIf="showPaymentModal" (click)="closePaymentModal()">
+    <div class="payment-modal" (click)="$event.stopPropagation()">
+      <!-- Payment Processing -->
+      <div *ngIf="paymentProcessing" class="payment-processing">
+        <div class="processing-icon">
+          <div class="spinner"></div>
+        </div>
+        <h3>Processing Payment...</h3>
+        <p>Please wait while we process your payment securely.</p>
+        <div class="processing-steps">
+          <div class="step active">Validating payment details</div>
+          <div class="step">Connecting to payment gateway</div>
+          <div class="step">Processing transaction</div>
+        </div>
+      </div>
+
+      <!-- Payment Success -->
+      <div *ngIf="paymentSuccess" class="payment-success">
+        <div class="success-icon">✅</div>
+        <h3>Payment Successful!</h3>
+        <p>Your tickets have been booked successfully.</p>
+        <div class="success-details">
+          <div class="detail-item">
+            <span class="label">Transaction ID:</span>
+            <span class="value">{{ generateTransactionId() }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Amount Paid:</span>
+            <span class="value">₹{{ orderSummary.totalPayable }}.00</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Tickets:</span>
+            <span class="value">{{ ticketDetails.quantity }} x {{ ticketDetails.type }}</span>
+          </div>
+        </div>
+        <p class="redirect-message">Redirecting to your tickets...</p>
+      </div>
+
+      <!-- Payment Method Selection -->
+      <div *ngIf="!paymentProcessing && !paymentSuccess" class="payment-methods">
+        <div class="modal-header">
+          <h3>Select Payment Method</h3>
+          <button class="close-btn" (click)="closePaymentModal()">×</button>
+        </div>
+
+        <div class="payment-amount">
+          <span class="amount-label">Amount to Pay:</span>
+          <span class="amount-value">₹{{ orderSummary.totalPayable }}.00</span>
+        </div>
+
+        <div class="payment-options">
+          <div class="payment-option" 
+               *ngFor="let method of paymentMethods"
+               [class.selected]="selectedPaymentMethod === method.id"
+               (click)="selectPaymentMethod(method.id)">
+            <div class="method-icon">{{ method.icon }}</div>
+            <div class="method-name">{{ method.name }}</div>
+            <div class="method-radio">
+              <input type="radio" 
+                     [value]="method.id" 
+                     [checked]="selectedPaymentMethod === method.id"
+                     name="paymentMethod">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-cancel" (click)="closePaymentModal()">Cancel</button>
+          <button class="btn-pay" 
+                  [disabled]="!selectedPaymentMethod"
+                  (click)="processPayment()">
+            Pay ₹{{ orderSummary.totalPayable }}.00
+          </button>
+        </div>
+
+        <div class="security-note">
+          <div class="security-icon">🔒</div>
+          <p>Your payment is secured with 256-bit SSL encryption</p>
+        </div>
+      </div>
     </div>
   </div>
 </div>

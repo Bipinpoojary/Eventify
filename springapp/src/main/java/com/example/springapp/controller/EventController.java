@@ -16,7 +16,7 @@ public class EventController {
 
     public EventController(EventService service) { this.service = service; }
 
-    @GetMapping("/amal/kamal")
+    @GetMapping
     public List<Event> getAllEvents() { return service.getAllEvents(); }
 
     @GetMapping("/{id}")
@@ -61,7 +61,17 @@ public class EventController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Event> updateEvent(@PathVariable Long id, @RequestBody Event event) {
-        event.setId(id); return ResponseEntity.ok(service.updateEvent(event));
+        return service.getEventById(id).map(existingEvent -> {
+            existingEvent.setTitle(event.getTitle());
+            existingEvent.setCategory(event.getCategory());
+            existingEvent.setDescription(event.getDescription());
+            existingEvent.setStartTime(event.getStartTime());
+            existingEvent.setEndTime(event.getEndTime());
+            existingEvent.setVenue(event.getVenue());
+            existingEvent.setStatus(event.getStatus());
+            existingEvent.setBannerUrl(event.getBannerUrl());
+            return ResponseEntity.ok(service.updateEvent(existingEvent));
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}")
@@ -81,6 +91,12 @@ public class EventController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
-        service.deleteEvent(id); return ResponseEntity.noContent().build();
+        try {
+            service.deleteEvent(id);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            System.err.println("Error deleting event: " + e.getMessage());
+            return ResponseEntity.status(500).build();
+        }
     }
 }

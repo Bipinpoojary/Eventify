@@ -1,0 +1,338 @@
+<div class="ticket-scanner-container">
+  <!-- Scanner Header -->
+  <div class="scanner-header">
+    <div class="scanner-info">
+      <h2>Ticket Scanner</h2>
+      <div class="session-info" *ngIf="currentSession">
+        <span class="session-status" [class.active]="isSessionActive()">
+          {{ isSessionActive() ? '●' : '○' }} Session Active
+        </span>
+        <span class="session-duration">{{ getSessionDuration() }}</span>
+      </div>
+    </div>
+    
+    <div class="scanner-controls">
+      <button 
+        class="btn-toggle" 
+        [class.active]="showManualEntry"
+        (click)="toggleManualEntry()"
+      >
+        Manual Entry
+      </button>
+      <button 
+        class="btn-toggle" 
+        [class.active]="showHistory"
+        (click)="toggleHistory()"
+      >
+        History
+      </button>
+      <button 
+        class="btn-toggle" 
+        [class.active]="showStats"
+        (click)="toggleStats()"
+      >
+        Stats
+      </button>
+    </div>
+  </div>
+
+  <!-- Scanner Selection -->
+  <div class="scanner-selection" *ngIf="!isScanning">
+    <h3>Select Scanner</h3>
+    <div class="scanner-list">
+      <div 
+        class="scanner-item" 
+        *ngFor="let scanner of activeScanners"
+        [class.selected]="selectedScanner?.id === scanner.id"
+        (click)="selectScanner(scanner)"
+      >
+        <div class="scanner-icon">📱</div>
+        <div class="scanner-details">
+          <div class="scanner-name">{{ scanner.name }}</div>
+          <div class="scanner-location">{{ scanner.location }}</div>
+          <div class="scanner-status" [style.color]="getScannerStatusColor(getScannerStatus(scanner))">
+            {{ getScannerStatus(scanner) | titlecase }}
+          </div>
+        </div>
+        <div class="scanner-radio">
+          <input 
+            type="radio" 
+            [name]="'scanner'"
+            [value]="scanner.id"
+            [checked]="selectedScanner?.id === scanner.id"
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera View -->
+  <div class="camera-container" *ngIf="isScanning">
+    <div class="camera-view">
+      <video 
+        id="scanner-video" 
+        autoplay 
+        muted 
+        playsinline
+        class="scanner-video"
+      ></video>
+      <canvas 
+        id="scanner-canvas" 
+        class="scanner-canvas"
+        style="display: none;"
+      ></canvas>
+      
+      <!-- Scanning Overlay -->
+      <div class="scanning-overlay">
+        <div class="scan-frame">
+          <div class="scan-corners">
+            <div class="corner top-left"></div>
+            <div class="corner top-right"></div>
+            <div class="corner bottom-left"></div>
+            <div class="corner bottom-right"></div>
+          </div>
+        </div>
+        <div class="scan-instructions">
+          <p>Position the QR code within the frame</p>
+          <div class="scan-animation">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Entry Form -->
+  <div class="manual-entry" *ngIf="showManualEntry">
+    <h3>Manual Ticket Entry</h3>
+    <div class="manual-form">
+      <input 
+        type="text" 
+        placeholder="Enter ticket code or QR code data"
+        [(ngModel)]="manualTicketCode"
+        class="manual-input"
+        (keypress)="$event.key === 'Enter' && scanManualEntry()"
+      >
+      <button 
+        class="btn-scan" 
+        (click)="scanManualEntry()"
+        [disabled]="!manualTicketCode.trim()"
+      >
+        Scan Ticket
+      </button>
+    </div>
+  </div>
+
+  <!-- Scan History -->
+  <div class="scan-history" *ngIf="showHistory">
+    <div class="history-header">
+      <h3>Recent Scans</h3>
+      <button class="btn-export" (click)="exportScanData()">Export</button>
+    </div>
+    
+    <div class="history-list">
+      <div 
+        class="history-item" 
+        *ngFor="let scan of recentScans"
+        [class.valid]="scan.isValid"
+        [class.invalid]="!scan.isValid"
+      >
+        <div class="scan-icon">
+          {{ getScanStatusIcon(scan.status.status || 'unknown') }}
+        </div>
+        <div class="scan-details">
+          <div class="scan-ticket">Ticket #{{ scan.ticketId }}</div>
+          <div class="scan-time">{{ formatScanTime(scan.scannedAt) }}</div>
+          <div class="scan-location">{{ scan.location }}</div>
+        </div>
+        <div class="scan-status" [style.color]="getScanStatusColor(scan.status.status || 'unknown')">
+          {{ scan.status.status | titlecase }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan Statistics -->
+  <div class="scan-stats" *ngIf="showStats">
+    <h3>Scan Statistics</h3>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">{{ scanStats.totalScans }}</div>
+        <div class="stat-label">Total Scans</div>
+      </div>
+      <div class="stat-card valid">
+        <div class="stat-value">{{ scanStats.validScans }}</div>
+        <div class="stat-label">Valid</div>
+      </div>
+      <div class="stat-card invalid">
+        <div class="stat-value">{{ scanStats.invalidScans }}</div>
+        <div class="stat-label">Invalid</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ getSuccessRate() }}%</div>
+        <div class="stat-label">Success Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Control Buttons -->
+  <div class="scanner-actions">
+    <button 
+      class="btn-start" 
+      *ngIf="!isScanning"
+      (click)="startScanning()"
+      [disabled]="!selectedScanner || loading"
+    >
+      <span *ngIf="loading">Starting...</span>
+      <span *ngIf="!loading">Start Scanning</span>
+    </button>
+    
+    <button 
+      class="btn-stop" 
+      *ngIf="isScanning"
+      (click)="stopScanning()"
+    >
+      Stop Scanning
+    </button>
+    
+    <button 
+      class="btn-end-session" 
+      *ngIf="currentSession"
+      (click)="endCurrentSession()"
+    >
+      End Session
+    </button>
+  </div>
+
+  <!-- Error Display -->
+  <div class="error-message" *ngIf="error">
+    <div class="error-content">
+      <span class="error-icon">⚠️</span>
+      <span class="error-text">{{ error }}</span>
+      <button class="btn-close" (click)="clearError()">×</button>
+    </div>
+  </div>
+
+  <!-- Recent Scans Preview -->
+  <div class="recent-scans-preview" *ngIf="recentScans.length > 0 && !showHistory">
+    <h4>Recent Scans</h4>
+    <div class="preview-list">
+      <div 
+        class="preview-item" 
+        *ngFor="let scan of recentScans.slice(0, 3)"
+        [class.valid]="scan.isValid"
+        [class.invalid]="!scan.isValid"
+      >
+        <span class="preview-icon">{{ getScanStatusIcon(scan.status.status || 'unknown') }}</span>
+        <span class="preview-time">{{ formatScanTime(scan.scannedAt) }}</span>
+        <span class="preview-status">{{ scan.status.status | titlecase }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scanner Styles -->
+<style>
+.scanner-video {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.scanning-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+}
+
+.scan-frame {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+}
+
+.scan-corners {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #4caf50;
+}
+
+.corner.top-left {
+  top: -3px;
+  left: -3px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.corner.top-right {
+  top: -3px;
+  right: -3px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.corner.bottom-left {
+  bottom: -3px;
+  left: -3px;
+  border-right: none;
+  border-top: none;
+}
+
+.corner.bottom-right {
+  bottom: -3px;
+  right: -3px;
+  border-left: none;
+  border-top: none;
+}
+
+.scan-instructions {
+  margin-top: 20px;
+  text-align: center;
+  color: white;
+}
+
+.scan-animation {
+  position: relative;
+  width: 200px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  margin-top: 10px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #4caf50, transparent);
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+</style>

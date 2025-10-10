@@ -12,32 +12,35 @@ import java.util.List;
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long> {
 
-    @Query("SELECT e FROM Event e WHERE e.venue.id = :venueId")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue")
+    List<Event> findAllWithVenue();
+
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE e.venue.id = :venueId")
     List<Event> findByVenue_Id(@Param("venueId") Long venueId);
 
-    @Query("SELECT e FROM Event e WHERE LOWER(e.status) = LOWER(:status)")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE LOWER(e.status) = LOWER(:status)")
     List<Event> findByStatusIgnoreCase(@Param("status") String status);
 
-    @Query("SELECT e FROM Event e WHERE LOWER(e.category) = LOWER(:category)")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE LOWER(e.category) = LOWER(:category)")
     List<Event> findByCategoryIgnoreCase(@Param("category") String category);
 
-    @Query("SELECT e FROM Event e WHERE LOWER(e.title) LIKE LOWER(CONCAT('%', :title, '%'))")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE LOWER(e.title) LIKE LOWER(CONCAT('%', :title, '%'))")
     List<Event> findByTitleContainingIgnoreCase(@Param("title") String title);
 
-    @Query("SELECT e FROM Event e WHERE e.startTime BETWEEN :from AND :to")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE e.startTime BETWEEN :from AND :to")
     List<Event> findByStartTimeBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
-    @Query("SELECT e FROM Event e WHERE e.endTime BETWEEN :from AND :to")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE e.endTime BETWEEN :from AND :to")
     List<Event> findByEndTimeBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
-    @Query("SELECT e FROM Event e WHERE e.startTime > :now ORDER BY e.startTime ASC")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE e.startTime > :now ORDER BY e.startTime ASC")
     List<Event> findUpcoming(@Param("now") LocalDateTime now);
 
-    @Query("SELECT e FROM Event e WHERE e.endTime < :now ORDER BY e.endTime DESC")
+    @Query("SELECT e FROM Event e JOIN FETCH e.venue WHERE e.endTime < :now ORDER BY e.endTime DESC")
     List<Event> findPast(@Param("now") LocalDateTime now);
 
     @Query("""
-           SELECT e FROM Event e
+           SELECT e FROM Event e JOIN FETCH e.venue
            WHERE (:title IS NULL OR LOWER(e.title) LIKE LOWER(CONCAT('%', :title, '%')))
              AND (:category IS NULL OR LOWER(e.category) = LOWER(:category))
              AND (:status IS NULL OR LOWER(e.status) = LOWER(:status))

@@ -1,1 +1,155 @@
-<p>admin-dashboard works!</p>
+<div class="admin-dashboard">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">🎫</span>
+        <span class="logo-text">Event<span class="accent">Ify</span> Admin</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-outline" (click)="goToUserSite()">
+        <span class="btn-icon">🌐</span>
+        User Site
+      </button>
+      <button class="btn-logout" (click)="logout()">
+        <span class="btn-icon">🚪</span>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <!-- Stats Cards -->
+    <section class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🎫</div>
+          <div class="stat-content">
+            <div class="stat-number">{{ stats.totalEvents | number }}</div>
+            <div class="stat-label">Total Events</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-content">
+            <div class="stat-number">{{ stats.totalBookings | number }}</div>
+            <div class="stat-label">Total Bookings</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <div class="stat-number">{{ formatCurrency(stats.totalRevenue) }}</div>
+            <div class="stat-label">Total Revenue</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-content">
+            <div class="stat-number">{{ stats.activeUsers | number }}</div>
+            <div class="stat-label">Active Users</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions">
+      <h2 class="section-title">Quick Actions</h2>
+      <div class="actions-grid">
+        <button class="action-card" (click)="navigateToManageEvents()">
+          <div class="action-icon">🎫</div>
+          <div class="action-content">
+            <h3>Manage Events</h3>
+            <p>Create, edit, and manage events</p>
+          </div>
+        </button>
+        <button class="action-card" (click)="navigateToManageBookings()">
+          <div class="action-icon">📋</div>
+          <div class="action-content">
+            <h3>Manage Bookings</h3>
+            <p>View and manage all bookings</p>
+          </div>
+        </button>
+        <button class="action-card" (click)="navigateToManageUsers()">
+          <div class="action-icon">👥</div>
+          <div class="action-content">
+            <h3>Manage Users</h3>
+            <p>User accounts and permissions</p>
+          </div>
+        </button>
+        <button class="action-card" (click)="navigateToManagePayments()">
+          <div class="action-icon">💳</div>
+          <div class="action-content">
+            <h3>Manage Payments</h3>
+            <p>Payment tracking and refunds</p>
+          </div>
+        </button>
+        <button class="action-card" (click)="navigateToManageVenues()">
+          <div class="action-icon">🏢</div>
+          <div class="action-content">
+            <h3>Manage Venues</h3>
+            <p>Venue management and settings</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="recent-activity">
+      <div class="activity-section">
+        <h2 class="section-title">Recent Bookings</h2>
+        <div class="bookings-table">
+          <div class="table-header">
+            <div class="col-id">Booking ID</div>
+            <div class="col-event">Event</div>
+            <div class="col-customer">Customer</div>
+            <div class="col-amount">Amount</div>
+            <div class="col-status">Status</div>
+            <div class="col-date">Date</div>
+          </div>
+          <div class="table-body">
+            <div class="table-row" *ngFor="let booking of recentBookings">
+              <div class="col-id">{{ booking.id }}</div>
+              <div class="col-event">{{ booking.eventName }}</div>
+              <div class="col-customer">{{ booking.customerName }}</div>
+              <div class="col-amount">{{ formatCurrency(booking.amount) }}</div>
+              <div class="col-status">
+                <span class="status-badge" [class]="getStatusClass(booking.status)">
+                  {{ booking.status }}
+                </span>
+              </div>
+              <div class="col-date">{{ booking.date }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="activity-section">
+        <h2 class="section-title">Upcoming Events</h2>
+        <div class="events-list">
+          <div class="event-item" *ngFor="let event of upcomingEvents">
+            <div class="event-info">
+              <h3 class="event-title">{{ event.title }}</h3>
+              <p class="event-details">{{ event.date }} • {{ event.venue }}</p>
+            </div>
+            <div class="event-stats">
+              <div class="booking-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="getBookingPercentage(event.bookings, event.capacity)"></div>
+                </div>
+                <span class="progress-text">{{ event.bookings }}/{{ event.capacity }}</span>
+              </div>
+              <div class="event-actions">
+                <button class="btn-small">View</button>
+                <button class="btn-small">Edit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Location Service Test</title>
+</head>
+<body>
+    <h1>Location Service Test</h1>
+    <div>
+        <h2>Test Location Service</h2>
+        <button onclick="testSetLocation()">Set Location to Mumbai</button>
+        <button onclick="testGetLocation()">Get Current Location</button>
+        <button onclick="testIsLocked()">Check if Locked</button>
+        <button onclick="testClearLocation()">Clear Location</button>
+    </div>
+    <div id="output"></div>
+
+    <script>
+        function log(message) {
+            document.getElementById('output').innerHTML += '<p>' + message + '</p>';
+        }
+
+        function testSetLocation() {
+            localStorage.setItem('selectedLocation', 'Mumbai');
+            localStorage.setItem('isLocationLocked', 'true');
+            log('Location set to Mumbai and locked');
+        }
+
+        function testGetLocation() {
+            const location = localStorage.getItem('selectedLocation');
+            log('Current location: ' + (location || 'Not set'));
+        }
+
+        function testIsLocked() {
+            const isLocked = localStorage.getItem('isLocationLocked') === 'true';
+            log('Location locked: ' + isLocked);
+        }
+
+        function testClearLocation() {
+            localStorage.removeItem('selectedLocation');
+            localStorage.removeItem('isLocationLocked');
+            log('Location cleared');
+        }
+
+        // Initial state
+        log('Initial state:');
+        testGetLocation();
+        testIsLocked();
+    </script>
+</body>
+</html>
+

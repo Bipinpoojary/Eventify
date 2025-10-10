@@ -1,115 +1,176 @@
-<div class="events-discovery-page">
-  <!-- Top Search Bar -->
-  <div class="search-bar">
-    <div class="search-container">
-      <input type="text" placeholder="Search for events" class="search-input" [(ngModel)]="searchQuery" (input)="filterEvents()">
-      <div class="search-icon">🔍</div>
-    </div>
-    
-    <!-- Date Filter Buttons -->
-    <div class="date-filters">
-      <button class="date-btn" [class.active]="selectedDateFilter === 'all'" (click)="setDateFilter('all')">All</button>
-      <button class="date-btn" [class.active]="selectedDateFilter === 'today'" (click)="setDateFilter('today')">Today</button>
-      <button class="date-btn" [class.active]="selectedDateFilter === 'tomorrow'" (click)="setDateFilter('tomorrow')">Tomorrow</button>
-      <button class="date-btn" [class.active]="selectedDateFilter === 'weekend'" (click)="setDateFilter('weekend')">This Weekend</button>
-    </div>
-  </div>
-
-  <!-- Main Content Layout -->
-  <div class="main-layout">
-    <!-- Left Sidebar - Filters -->
-    <div class="filters-sidebar">
-      <div class="filters-header">
-        <h3 class="filters-title">Filters</h3>
-        <button class="clear-all-btn" (click)="clearAllFilters()">Clear All</button>
-      </div>
-
-      <!-- Packages Filter -->
-      <div class="filter-section">
-        <div class="filter-header" (click)="toggleFilterSection('packages')">
-          <span class="filter-title">Packages</span>
-          <span class="filter-arrow" [class.expanded]="expandedSections.packages">▼</span>
-        </div>
-        <div class="filter-content" [class.expanded]="expandedSections.packages">
-          <button class="filter-option" 
-                  *ngFor="let package of packages" 
-                  [class.selected]="selectedPackages.includes(package)"
-                  (click)="togglePackage(package)">
-            {{ package }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Event Tags Filter -->
-      <div class="filter-section">
-        <div class="filter-header" (click)="toggleFilterSection('tags')">
-          <span class="filter-title">Event Tags</span>
-          <span class="filter-arrow" [class.expanded]="expandedSections.tags">▼</span>
-        </div>
-        <div class="filter-content" [class.expanded]="expandedSections.tags">
-          <button class="filter-option" 
-                  *ngFor="let tag of eventTags" 
-                  [class.selected]="selectedTags.includes(tag)"
-                  (click)="toggleTag(tag)">
-            {{ tag }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Price Filter -->
-      <div class="filter-section">
-        <div class="filter-header" (click)="toggleFilterSection('price')">
-          <span class="filter-title">Price</span>
-          <span class="filter-arrow" [class.expanded]="expandedSections.price">▼</span>
-        </div>
-        <div class="filter-content" [class.expanded]="expandedSections.price">
-          <button class="filter-option" 
-                  *ngFor="let price of priceRanges" 
-                  [class.selected]="selectedPriceRange === price"
-                  (click)="setPriceRange(price)">
-            {{ price }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Location Filter -->
-      <div class="filter-section">
-        <div class="filter-header" (click)="toggleFilterSection('location')">
-          <span class="filter-title">Location</span>
-          <span class="filter-arrow" [class.expanded]="expandedSections.location">▼</span>
-        </div>
-        <div class="filter-content" [class.expanded]="expandedSections.location">
-          <button class="filter-option" 
-                  *ngFor="let location of locations" 
-                  [class.selected]="selectedLocation === location.name"
-                  (click)="setLocation(location.name)">
-            {{ location.name }} ({{ location.count }})
+<div class="event-details-page" *ngIf="selectedEvent">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="container">
+      <div class="header-content">
+        <button class="back-btn" (click)="goBack()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          Back
+        </button>
+        <div class="header-actions">
+          <button class="share-btn" (click)="shareEvent()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
           </button>
         </div>
       </div>
     </div>
+  </header>
 
-    <!-- Right Content - Events Grid -->
-    <div class="events-content">
-      <div class="events-grid">
-        <div class="event-card" *ngFor="let event of filteredEvents">
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="container">
+      <div class="event-layout">
+        <!-- Left Panel - Event Visuals -->
+        <div class="event-visuals">
           <div class="event-poster">
-            <img [src]="event.image" [alt]="event.title">
-            <div class="discount-badge">{{ event.discount }}</div>
-          </div>
-          <div class="event-details">
-            <h3 class="event-title">{{ event.title }}</h3>
-            <div class="event-location">{{ event.location }}</div>
-            <div class="event-datetime">{{ event.datetime }}</div>
-            <div class="event-tags">
-              <span class="event-tag" *ngFor="let tag of event.tags">{{ tag }}</span>
+            <img [src]="selectedEvent.image" [alt]="selectedEvent.title">
+            <div class="sponsor-logos" *ngIf="selectedEvent.sponsors">
+              <div class="sponsor-logo" *ngFor="let sponsor of selectedEvent.sponsors">
+                {{ sponsor }}
+              </div>
             </div>
-            <div class="event-price">₹ {{ event.price }} Onwards</div>
-            <button class="book-ticket-btn" (click)="bookTicket(event)">Book Ticket</button>
+            <div class="event-title-overlay">
+              <h1>{{ selectedEvent.title }}</h1>
+            </div>
+          </div>
+          
+          <div class="event-categories">
+            <span class="category-tag" *ngFor="let category of selectedEvent.categories">
+              {{ category }}
+            </span>
+          </div>
+          
+          <div class="interest-section">
+            <div class="interest-count">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+              </svg>
+              <span>{{ selectedEvent.interestCount }} are interested</span>
+            </div>
+            <button class="interest-btn" [class.interested]="selectedEvent.isInterested" (click)="toggleInterest()">
+              {{ selectedEvent.isInterested ? 'Interested' : "I'm Interested" }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Panel - Event Details and Booking -->
+        <div class="event-details-panel">
+          <div class="event-info">
+            <div class="info-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span>{{ selectedEvent.date }}</span>
+            </div>
+            
+            <div class="info-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+              </svg>
+              <span>{{ selectedEvent.time }}</span>
+            </div>
+            
+            <div class="info-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+              <span>{{ selectedEvent.duration }}</span>
+            </div>
+            
+            <div class="info-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>{{ selectedEvent.ageLimit }}</span>
+            </div>
+            
+            <div class="info-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>{{ selectedEvent.language }}</span>
+            </div>
+            
+            <div class="info-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                <line x1="15" y1="9" x2="15.01" y2="9"/>
+              </svg>
+              <span>{{ selectedEvent.genre }}</span>
+            </div>
+            
+            <div class="info-item location">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span>{{ selectedEvent.venue }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 17L17 7M17 7H7M17 7V17"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Booking Alert -->
+          <div class="booking-alert" *ngIf="selectedEvent.bookingAlert">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>{{ selectedEvent.bookingAlert }}</span>
+          </div>
+
+          <!-- Pricing and Booking -->
+          <div class="booking-section">
+            <div class="pricing-info">
+              <div class="price">₹{{ selectedEvent.price }} onwards</div>
+              <div class="availability" [class.available]="selectedEvent.available">
+                {{ selectedEvent.available ? 'Available' : 'Sold Out' }}
+              </div>
+            </div>
+            
+            <button class="book-now-btn" 
+                    [class.sold-out]="!selectedEvent.available"
+                    [disabled]="!selectedEvent.available"
+                    (click)="proceedToBooking()">
+              {{ selectedEvent.available ? 'Book Now' : 'Sold Out' }}
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-state" *ngIf="!selectedEvent && !error">
+  <div class="loading-spinner"></div>
+  <p>Loading event details...</p>
+</div>
+
+<!-- Error State -->
+<div class="error-state" *ngIf="error">
+  <div class="error-icon">⚠️</div>
+  <h3>Event Not Found</h3>
+  <p>{{ error }}</p>
+  <button class="retry-btn" (click)="goBack()">Go Back</button>
 </div>
   

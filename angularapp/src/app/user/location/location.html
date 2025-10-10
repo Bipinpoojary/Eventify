@@ -1,0 +1,63 @@
+<!-- Modal Overlay -->
+<div class="modal-overlay" (click)="navigateToHome()">
+  <div class="location-modal" (click)="$event.stopPropagation()">
+    <!-- Search Bar -->
+    <div class="modal-search">
+      <div class="search-icon">🔍</div>
+      <input 
+        type="text" 
+        placeholder="Search for your city" 
+        class="search-input" 
+        [(ngModel)]="searchQuery" 
+        (input)="onSearchChange()"
+      >
+    </div>
+    
+    <!-- Detect Location -->
+    <div class="detect-location" (click)="useCurrentLocation()">
+      <span class="detect-icon">🎯</span>
+      <span class="detect-text">Detect my location</span>
+    </div>
+    
+    <!-- Popular Cities -->
+    <div class="popular-cities">
+      <h3 class="section-title">Popular Cities</h3>
+      <div class="cities-grid" *ngIf="!citiesLoading; else citiesLoadingTemplate">
+            <div class="city-item" *ngFor="let city of popularCities" (click)="selectCity(city)">
+              <div class="city-info">
+                <span class="city-name">{{ city.name }}</span>
+              </div>
+            </div>
+      </div>
+      <ng-template #citiesLoadingTemplate>
+        <div class="loading-cities">
+          <div class="loading-spinner"></div>
+          <p>Loading cities...</p>
+        </div>
+      </ng-template>
+    </div>
+    
+    <!-- Other Cities -->
+    <div class="other-cities">
+      <h3 class="section-title">Other Cities</h3>
+      <div class="cities-list" *ngIf="!citiesLoading; else otherCitiesLoadingTemplate">
+            <div class="city-item" *ngFor="let city of otherCities" (click)="selectCity(city)">
+              <div class="city-info">
+                <span class="city-name">{{ city.name }}</span>
+              </div>
+            </div>
+      </div>
+      <ng-template #otherCitiesLoadingTemplate>
+        <div class="loading-cities">
+          <div class="loading-spinner"></div>
+          <p>Loading more cities...</p>
+        </div>
+      </ng-template>
+    </div>
+    
+    <!-- Hide Cities -->
+    <div class="hide-cities" (click)="navigateToHome()">
+      Hide all cities
+    </div>
+  </div>
+</div>

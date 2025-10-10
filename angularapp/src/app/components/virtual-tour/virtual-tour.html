@@ -1,0 +1,74 @@
+<div class="virtual-tour-container" [class.fullscreen]="isFullscreen">
+  <div class="tour-header">
+    <h3>🏛️ Virtual Venue Tour</h3>
+    <p>{{ venue?.name || 'Event Venue' }} - Explore before you book!</p>
+    <div class="tour-controls">
+      <button class="btn btn-outline" (click)="toggleFullscreen()">
+        {{ isFullscreen ? 'Exit Fullscreen' : 'Fullscreen' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Loading venue tour...</p>
+  </div>
+
+  <div *ngIf="!loading" class="tour-content">
+    <div class="venue-map">
+      <div class="map-container">
+        <div class="venue-layout">
+          <!-- Tour Points -->
+          <div 
+            *ngFor="let point of tourPoints" 
+            class="tour-point"
+            [style.left.%]="point.position.x"
+            [style.top.%]="point.position.y"
+            [style.background-color]="getPointColor(point.type)"
+            (click)="selectTourPoint(point)"
+            [class.active]="currentPoint?.id === point.id"
+          >
+            <div class="point-icon">{{ getPointIcon(point.type) }}</div>
+            <div class="point-title">{{ point.title }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tour Point Details Modal -->
+    <div *ngIf="currentPoint" class="tour-modal" (click)="closeTourPoint()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h4>{{ currentPoint.title }}</h4>
+          <button class="close-btn" (click)="closeTourPoint()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="point-image">
+            <img [src]="currentPoint.image" [alt]="currentPoint.title">
+          </div>
+          <div class="point-description">
+            <p>{{ currentPoint.description }}</p>
+            <div class="point-type">
+              <span class="type-badge" [style.background-color]="getPointColor(currentPoint.type)">
+                {{ currentPoint.type.toUpperCase() }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tour Legend -->
+    <div class="tour-legend">
+      <h5>Legend</h5>
+      <div class="legend-items">
+        <div *ngFor="let point of tourPoints" class="legend-item">
+          <div class="legend-icon" [style.background-color]="getPointColor(point.type)">
+            {{ getPointIcon(point.type) }}
+          </div>
+          <span>{{ point.title }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

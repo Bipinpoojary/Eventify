@@ -1,1 +1,104 @@
-<p>venue works!</p>
+<div class="venue-page">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <div class="logo" (click)="navigateToHome()">
+        <span class="logo-icon">🎫</span>
+        <span class="logo-text">Event<span class="accent">Ify</span></span>
+      </div>
+      <h1 class="page-title">Venues</h1>
+    </div>
+    <div class="header-right">
+      <p class="page-subtitle">Discover amazing venues for your events</p>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <section class="filters-section">
+    <div class="filters-container">
+      <div class="filter-group">
+        <label>Search Venues</label>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="onSearchChange()"
+          placeholder="Search by name or location..."
+          class="search-input"
+        >
+      </div>
+      <div class="filter-group">
+        <label>Type</label>
+        <select [(ngModel)]="selectedType" (change)="onTypeChange()" class="filter-select">
+          <option *ngFor="let type of types" [value]="type">{{ type }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Capacity</label>
+        <select [(ngModel)]="selectedCapacity" (change)="onCapacityChange()" class="filter-select">
+          <option *ngFor="let capacity of capacities" [value]="capacity">{{ capacity }}</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Venues Grid -->
+  <section class="venues-section">
+    <div class="venues-grid">
+      <div class="venue-card" *ngFor="let venue of filteredVenues">
+        <div class="venue-image">
+          <img [src]="venue.image" [alt]="venue.name" class="venue-img">
+          <div class="venue-type-badge">{{ venue.type }}</div>
+          <div class="venue-rating">
+            <span *ngFor="let star of getRatingStars(venue.rating)" class="star">{{ star }}</span>
+            <span class="rating-value">{{ venue.rating }}</span>
+          </div>
+        </div>
+        
+        <div class="venue-content">
+          <div class="venue-header">
+            <h3 class="venue-name">{{ venue.name }}</h3>
+            <p class="venue-location">{{ venue.location }}</p>
+          </div>
+          
+          <div class="venue-details">
+            <div class="detail-item">
+              <span class="detail-icon">👥</span>
+              <span class="detail-text">{{ venue.capacity }} people</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">💰</span>
+              <span class="detail-text">{{ formatCurrency(venue.price) }}</span>
+            </div>
+          </div>
+          
+          <p class="venue-description">{{ venue.description }}</p>
+          
+          <div class="venue-amenities">
+            <span class="amenities-label">Amenities:</span>
+            <div class="amenities-list">
+              <span class="amenity-tag" *ngFor="let amenity of venue.amenities">{{ amenity }}</span>
+            </div>
+          </div>
+          
+          <div class="venue-actions">
+            <button class="btn-secondary" (click)="viewVenueDetails(venue.id)">
+              <span class="btn-icon">👁️</span>
+              View Details
+            </button>
+            <button class="btn-primary" (click)="bookVenue(venue.id)">
+              <span class="btn-icon">📅</span>
+              Book Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredVenues.length === 0">
+      <div class="empty-icon">🏢</div>
+      <h3>No venues found</h3>
+      <p>Try adjusting your search criteria.</p>
+    </div>
+  </section>
+</div>

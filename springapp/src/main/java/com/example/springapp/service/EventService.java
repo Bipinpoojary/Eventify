@@ -15,7 +15,7 @@ public class EventService {
 
     public EventService(EventRepository repo) { this.repo = repo; }
 
-    public List<Event> getAllEvents() { return repo.findAll(); }
+    public List<Event> getAllEvents() { return repo.findAllWithVenue(); }
 
     public Optional<Event> getEventById(Long id) { return repo.findById(id); }
 

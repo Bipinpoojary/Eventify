@@ -1,0 +1,91 @@
+<div class="admin-login-container">
+  <!-- Eventify Logo Header -->
+  <div class="logo-header">
+    <div class="logo" (click)="navigateToHome()">
+      <span class="logo-icon">🎫</span>
+      <span class="logo-text">Event<span class="accent">Ify</span></span>
+    </div>
+  </div>
+
+  <div class="login-card">
+    <!-- Header -->
+    <div class="login-header">
+      <div class="logo">
+        <span class="logo-icon">🎫</span>
+        <span class="logo-text">Event<span class="accent">Ify</span> Admin</span>
+      </div>
+      <p class="login-subtitle">Admin Portal Access</p>
+    </div>
+
+    <!-- Decorative Background -->
+    <div class="decorative-bg">
+      <div class="dot" *ngFor="let dot of dots; let i = index" [style.animation-delay]="(i * 0.1) + 's'"></div>
+    </div>
+
+    <!-- Login Form -->
+    <form class="login-form" (ngSubmit)="submit(form)" #form="ngForm">
+      <div class="form-group">
+        <label for="adminId">Admin ID</label>
+        <input
+          type="text"
+          id="adminId"
+          name="adminId"
+          [(ngModel)]="model.adminId"
+          required
+          placeholder="Enter your admin ID"
+          class="form-input"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-input">
+          <input
+            [type]="show ? 'text' : 'password'"
+            id="password"
+            name="password"
+            [(ngModel)]="model.password"
+            required
+            minlength="6"
+            placeholder="Enter your password"
+            class="form-input"
+          >
+          <button type="button" class="toggle-password" (click)="show = !show">
+            <span *ngIf="!show">👁️</span>
+            <span *ngIf="show">🙈</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="model.remember" name="remember">
+          <span class="checkmark"></span>
+          Remember me
+        </label>
+        <button type="button" class="forgot-link" (click)="forgot()">
+          Forgot Password?
+        </button>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="login-btn" [disabled]="loading">
+        <span *ngIf="!loading">Sign In</span>
+        <span *ngIf="loading" class="loading">
+          <span class="spinner"></span>
+          Signing In...
+        </span>
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <p>© 2025 EventIfy. All rights reserved.</p>
+    </div>
+  </div>
+</div>
